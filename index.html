@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#12161c">
+<title>一根链的审判 · 万物如何成为可能</title>
+<style>
+
+:root{
+  --paper:#f6efe2; --paper-2:#fbf6ec; --paper-3:#eadfcc;
+  --ink:#20242b; --ink-2:#3a3f48; --muted:#776f64;
+  --line:rgba(32,36,43,.13); --line-2:rgba(32,36,43,.07);
+  --amber:#d98324; --amber-2:#f0b35c; --amber-3:#8a4c12;
+  --teal:#256b63; --teal-2:#3f948a; --red:#b0442f; --blue:#2a4a72;
+  --night:#12161c; --night-2:#1c232c;
+  --shadow:0 8px 26px rgba(70,48,18,.10);
+  --serif:ui-serif,"Noto Serif CJK SC","Songti SC","Source Han Serif SC",STSong,serif;
+  --sans:"Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0e1116;color:var(--ink);font-family:var(--sans);overscroll-behavior:none}
+body{overflow:hidden}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.hidden{display:none !important}
+.screen{position:fixed;inset:0;display:flex;justify-content:center}
+.screen-inner{position:relative;width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--paper)}
+
+/* ---------- title ---------- */
+#titleScreen{background:radial-gradient(120% 90% at 50% 8%,#2a3038 0%,#151a21 55%,#0e1116 100%);color:#f3ead9}
+#titleScreen .screen-inner{background:transparent;padding:calc(26px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));justify-content:flex-start;overflow-y:auto}
+.title-art{position:relative;flex:0 0 auto;height:44vh;min-height:170px;max-height:400px;margin:2px 0 0}
+.title-art svg{width:100%;height:100%;overflow:visible}
+.title-copy{padding-top:4px}
+.title-copy h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,10.6vw,50px);letter-spacing:.03em;margin:0 0 10px;line-height:1.12}
+.title-copy .kicker{font-size:11px;letter-spacing:.24em;color:#c6a87a;margin:0 0 12px}
+.title-copy .kicker span{display:inline-block;border:1px solid rgba(198,168,122,.45);padding:4px 8px;border-radius:4px}
+.title-copy p{margin:0;color:#cfc4b4;font-size:14px;line-height:1.8;max-width:34em}
+.title-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.title-actions .btn{justify-content:center;width:100%}
+.title-foot{margin-top:auto;padding-top:18px;display:flex;gap:14px;flex-wrap:wrap;color:#8f887c;font-size:11px}
+.title-foot button{color:#b9af9e;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.chain-float{animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.drift{animation:drift 12s linear infinite}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+
+/* ---------- game shell ---------- */
+#gameScreen{background:#0e1116}
+#gameFrame{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;position:relative;background:var(--paper);box-shadow:0 0 60px rgba(0,0,0,.5)}
+#hud{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:rgba(246,239,226,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:6}
+.hud-title{min-width:0;flex:1}
+.hud-title .ch{display:block;font-family:var(--serif);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.hud-title .loc{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;margin-top:1px}
+.hud-btn{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(32,36,43,.05);border:1px solid transparent;transition:.15s}
+.hud-btn:active{transform:scale(.94);background:rgba(32,36,43,.1)}
+.hud-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hud-btn .badge{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:var(--amber);color:#fff;font-size:9px;line-height:16px;text-align:center;padding:0 4px;font-weight:700}
+#stageWrap{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#stage{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 14px calc(24px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+#stage.locked{overflow:hidden}
+
+/* ---------- progress ---------- */
+.progress{display:flex;align-items:center;gap:6px;flex:0 0 auto;padding:8px 14px 9px;background:rgba(246,239,226,.94);border-bottom:1px solid var(--line-2);font-size:10px;color:var(--muted)}
+.progress .p{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.progress .dot{width:7px;height:7px;border-radius:50%;background:#cfc2ae;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.progress .p.on .dot{background:var(--amber)}
+.progress .p.done .dot{background:var(--teal)}
+.progress .p.on{color:var(--ink);font-weight:600}
+.progress .bar{flex:1;height:1px;background:var(--line)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;letter-spacing:.01em;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);transition:transform .12s,background .2s,box-shadow .2s;text-align:center}
+.btn:active{transform:scale(.975)}
+.btn.primary{background:linear-gradient(180deg,#252a33,#1a1e25);color:#f7efdf;border-color:#0e1116;box-shadow:0 6px 16px rgba(20,20,20,.18)}
+.btn.amber{background:linear-gradient(180deg,#e39a3f,#cf7a1f);color:#2a1a08;border-color:#b96716;box-shadow:0 6px 16px rgba(180,110,30,.22)}
+.btn.teal{background:linear-gradient(180deg,#2e7d74,#1f625b);color:#f2fbf7;border-color:#17514b;box-shadow:0 6px 16px rgba(20,80,70,.18)}
+.btn.ghost{background:transparent}
+.btn.small{padding:8px 12px;font-size:12.5px;border-radius:10px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.38;pointer-events:none;box-shadow:none}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.btn-group .btn{flex:1 1 0;min-width:120px}
+.link{color:var(--teal);text-decoration:underline;text-underline-offset:3px;font-size:12.5px}
+
+/* ---------- scene art ---------- */
+.scene-art{position:relative;height:168px;border-radius:16px;overflow:hidden;margin-bottom:12px;background:#17202a;box-shadow:var(--shadow)}
+.scene-art svg{width:100%;height:100%;display:block}
+.scene-art .caption{position:absolute;left:12px;bottom:10px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.scene-art .caption .t{font-family:var(--serif);color:#f7efdf;font-size:17px;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.scene-art .caption .s{font-size:10px;color:rgba(247,239,223,.72);letter-spacing:.12em}
+.scene-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(8,10,14,.62));pointer-events:none}
+
+/* ---------- cards ---------- */
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(70,48,18,.05);margin-bottom:12px}
+.card.tight{padding:12px}
+.card.dark{background:#1b2129;border-color:#2b333d;color:#eee6d7;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.card h3{font-family:var(--serif);font-size:16.5px;margin:0 0 6px;font-weight:600;letter-spacing:.02em}
+.card p{margin:0 0 8px;font-size:13px;line-height:1.75;color:var(--ink-2)}
+.card p:last-child{margin-bottom:0}
+.card .eyebrow{font-size:10px;letter-spacing:.2em;color:var(--amber-3);text-transform:uppercase;margin-bottom:6px}
+.card.dark .eyebrow{color:var(--amber-2)}
+.card.dark p{color:#c9c2b4}
+.muted{color:var(--muted)}
+.small{font-size:12px;line-height:1.65}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.row{display:flex;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:rgba(32,36,43,.06);font-size:11px;color:var(--ink-2);white-space:nowrap}
+.chip.amber{background:rgba(217,131,36,.13);color:#8a4c12}
+.chip.teal{background:rgba(37,107,99,.12);color:#1d5b54}
+.chip.red{background:rgba(176,68,47,.11);color:#8f3424}
+.chip.night{background:rgba(255,255,255,.07);color:#d9cfbf}
+
+/* ---------- fiber choice ---------- */
+.fiber-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fiber{border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:left;background:linear-gradient(180deg,#fffbf3,#f4ecdd);position:relative;overflow:hidden;transition:.18s}
+.fiber:active{transform:scale(.98)}
+.fiber.chosen{border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,131,36,.14)}
+.fiber .fi{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.fiber h4{margin:3px 0 8px;font-family:var(--serif);font-size:19px;font-weight:600}
+.fiber p{font-size:11.5px;line-height:1.6;color:var(--ink-2);margin:0}
+.fiber .chain{margin-top:10px;font-size:10.5px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:8px}
+
+/* ---------- stats ---------- */
+.stats{display:grid;gap:8px;margin:10px 0 2px}
+.stat{display:grid;grid-template-columns:54px 1fr 52px;gap:8px;align-items:center;font-size:11.5px;color:var(--ink-2)}
+.stat .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.bar{position:relative;height:7px;border-radius:99px;background:#e7dbca;overflow:visible}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3f948a,#256b63);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar i.warn{background:linear-gradient(90deg,#e8ab5f,#d98324)}
+.bar i.bad{background:linear-gradient(90deg,#cf6a52,#b0442f)}
+.bar b{position:absolute;top:-3px;width:1.5px;height:13px;background:rgba(32,36,43,.45);border-radius:2px}
+.stats.night .bar{background:#2b333d}
+.stats.night .stat{color:#bdb4a6}
+.stats.night .stat .val{color:#f2e9d9}
+
+/* ---------- canvas bench ---------- */
+.bench{position:relative;border-radius:16px;overflow:hidden;background:#101820;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 10px 24px rgba(20,30,40,.2);margin-bottom:12px;touch-action:none}
+.bench canvas{display:block;width:100%;height:clamp(300px,47vh,390px);touch-action:none}
+.bench .hint{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-size:12px;color:#f0e5cf;background:rgba(12,18,24,.62);border:1px solid rgba(255,255,255,.1);padding:8px 12px;border-radius:12px;backdrop-filter:blur(6px);pointer-events:none;line-height:1.5;transition:.3s}
+.bench .hint.hide{opacity:0;transform:translateY(6px)}
+.bench .tag{position:absolute;top:10px;left:12px;font-size:10px;letter-spacing:.16em;color:rgba(240,230,210,.55)}
+.bench .readout{position:absolute;top:10px;right:12px;text-align:right;font-size:10px;color:rgba(240,230,210,.55);letter-spacing:.08em}
+.bench .readout b{display:block;font-size:16px;color:#f3c98a;letter-spacing:0;font-variant-numeric:tabular-nums}
+
+/* ---------- sample card ---------- */
+.sample{background:linear-gradient(180deg,#fffdf7,#f7efe0);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;overflow:hidden}
+.sample::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--amber-2),var(--amber))}
+.sample .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;padding-left:4px}
+.sample h4{margin:0;font-size:14px;font-family:var(--serif);font-weight:600}
+.sample .sub{font-size:10.5px;color:var(--muted);margin-top:2px;padding-left:4px}
+
+/* ---------- dialogue ---------- */
+#dialogLayer{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(10,12,16,0) 0%,rgba(10,12,16,0) 46%,rgba(10,12,16,.20) 68%,rgba(10,12,16,.46) 100%)}
+#dialogLayer .dlg{padding:12px 12px calc(14px + env(safe-area-inset-bottom));animation:slideUp .26s cubic-bezier(.2,.9,.2,1)}
+@keyframes slideUp{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
+.dlg-card{background:linear-gradient(180deg,#1f262f,#171c23);color:#f2e9d9;border-radius:16px;padding:14px 15px 12px;box-shadow:0 16px 40px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.07);position:relative;min-height:96px}
+.dlg-who{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dlg-face{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-family:var(--serif);font-size:13px;font-weight:700;color:#241a0c;background:linear-gradient(140deg,#f3c078,#d1862e)}
+.dlg-who .n{font-size:12px;letter-spacing:.08em;color:#e5c993}
+.dlg-who .r{font-size:10px;color:#8d8578}
+.dlg-text{font-size:14.5px;line-height:1.82;min-height:3.6em;letter-spacing:.01em}
+.dlg-text em{font-style:normal;color:#f0bd76}
+.dlg-next{position:absolute;right:12px;bottom:8px;font-size:10px;color:#8d8578;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ---------- modal ---------- */
+#modalRoot{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(8,10,14,.5);backdrop-filter:blur(3px)}
+#modalRoot.open{display:flex}
+.sheet{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .3s cubic-bezier(.2,.9,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.3);position:relative}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.sheet h2{font-family:var(--serif);font-size:21px;margin:0;font-weight:600;letter-spacing:.02em}
+.sheet .x{width:34px;height:34px;border-radius:50%;background:rgba(32,36,43,.06);display:grid;place-items:center;flex:0 0 auto}
+.sheet .x svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2}
+.sheet-body{font-size:13.5px;line-height:1.8;color:var(--ink-2)}
+.sheet-actions{display:flex;gap:8px;margin-top:14px}
+.sheet-actions .btn{flex:1}
+.grabber{width:38px;height:4px;border-radius:2px;background:rgba(32,36,43,.18);margin:0 auto 12px}
+
+/* ---------- toast ---------- */
+#toastRoot{position:fixed;left:0;right:0;top:calc(58px + env(safe-area-inset-top));z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:rgba(24,29,36,.94);color:#f3ead9;font-size:12.5px;padding:9px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:toastIn .25s ease,toastOut .3s ease 2.2s forwards;max-width:88%;text-align:center;border:1px solid rgba(255,255,255,.08)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-6px)}}
+
+/* ---------- timeline / notes ---------- */
+.note{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.note:last-child{border-bottom:0}
+.note .year{flex:0 0 46px;font-family:var(--serif);font-size:15px;color:var(--amber-3);font-weight:600;letter-spacing:.02em}
+.note h4{margin:0 0 4px;font-size:13.5px;font-weight:700}
+.note p{margin:0;font-size:12px;line-height:1.7;color:var(--muted)}
+.note.locked{opacity:.45}
+
+/* ---------- map ---------- */
+.map-wrap{background:#151b22;border-radius:16px;padding:6px;overflow:hidden}
+.map-wrap svg{width:100%;height:auto;display:block}
+.map-node{cursor:pointer}
+.map-node circle{transition:.25s}
+.map-node text{font-family:var(--sans);font-size:9.5px;fill:#cfc4b2;text-anchor:middle;paint-order:stroke;stroke:#151b22;stroke-width:3px;stroke-linejoin:round}
+.map-node.on text{fill:#f6e9d3}
+.map-edge{stroke:#3a444f;stroke-width:1.4;fill:none}
+.map-edge.lit{stroke:var(--amber-2);stroke-dasharray:5 4;animation:dash 2.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.map-legend{display:flex;gap:12px;font-size:10px;color:var(--muted);flex-wrap:wrap;margin-top:8px}
+
+/* ---------- misc ---------- */
+.quote{font-family:var(--serif);font-size:19px;line-height:1.8;letter-spacing:.04em;color:var(--ink);margin:0}
+.quote small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.06em;margin-top:8px}
+.art-note{font-size:10.5px;color:var(--muted);line-height:1.7;margin:8px 2px 0}
+.center{text-align:center}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s !important;transition-duration:.001s !important}}
+
+
+/* ---- compare ---- */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.cmp-side{background:linear-gradient(180deg,#1e252d,#171d24);border-radius:14px;padding:10px 8px 12px;color:#e9e0d0;text-align:center;border:1px solid rgba(255,255,255,.06)}
+.cmp-side .lab{font-size:10px;color:#a49a89;letter-spacing:.1em}
+.cmp-side .load{font-family:var(--serif);font-size:20px;color:#f3c98a;margin-top:6px;font-variant-numeric:tabular-nums}
+.cmp-side .thread{position:relative;height:96px;margin:10px auto 0;width:40px}
+.cmp-side .thread i{position:absolute;left:50%;top:0;bottom:24px;width:2px;margin-left:-1px;background:linear-gradient(#f3d7a6,#a97a40)}
+.cmp-side .thread.strong i{width:3px;margin-left:-1.5px;background:linear-gradient(#fff3d6,#e2ad63);box-shadow:0 0 8px rgba(240,190,120,.4)}
+.cmp-side .thread s{position:absolute;left:50%;bottom:26px;width:15px;height:14px;margin-left:-7.5px;border-radius:4px;background:#8894a0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);animation:drop .4s both}
+.cmp-side .thread s:after{content:"";position:absolute;left:50%;top:-24px;width:1px;height:24px;background:#5f6b77}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.cmp-side small{display:block;font-size:10px;color:#948b7c;margin-top:4px;line-height:1.5}
+.cmp-note{font-size:11.5px;color:var(--muted);line-height:1.7;text-align:left}
+
+/* ---- beaker ---- */
+.beaker{width:110px;height:140px;margin:12px auto 4px;border:2px solid #a9bcc7;border-top:0;border-radius:0 0 18px 18px;position:relative;overflow:hidden;background:rgba(60,110,130,.06)}
+.beaker .water{position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(180deg,rgba(125,190,205,.45),rgba(50,110,135,.65));border-radius:40% 40% 0 0 / 8px 8px 0 0;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.beaker .fiber{position:absolute;left:50%;top:12%;width:2px;height:62%;background:#f0cd95;transform-origin:top;transition:.5s}
+.beaker.shrink .fiber{height:22%;top:60%;width:5px;border-radius:3px;background:#dba463}
+.beaker .bubbles i{position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.5);animation:bub 2s linear infinite}
+@keyframes bub{from{transform:translateY(0);opacity:.8}to{transform:translateY(-70px);opacity:0}}
+.beaker .steam{position:absolute;left:20%;right:20%;top:-16px;height:16px;background:radial-gradient(circle at 30% 80%,rgba(255,255,255,.3),transparent 60%);filter:blur(2px);animation:steam 3s ease-in-out infinite}
+@keyframes steam{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:.55;transform:translateY(-6px)}}
+
+/* ---- pilot ---- */
+.pilot-panel{background:linear-gradient(180deg,#1b222a,#141a21);border-radius:16px;padding:14px;color:#e8dfd0;margin-bottom:12px;border:1px solid rgba(255,255,255,.06)}
+.rollers{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:10px 0 14px;padding:8px 4px 0;position:relative}
+.roller-wrap{flex:1;text-align:center;position:relative}
+.roller{width:52px;height:52px;border-radius:50%;margin:0 auto;position:relative;background:conic-gradient(from 0deg,#5e6c78 0 40deg,#95a5b1 40deg 80deg,#5e6c78 80deg 120deg,#95a5b1 120deg 160deg,#5e6c78 160deg 200deg,#95a5b1 200deg 240deg,#5e6c78 240deg 280deg,#95a5b1 280deg 320deg,#5e6c78 320deg 360deg);box-shadow:inset 0 0 0 6px #2a333c,0 2px 6px rgba(0,0,0,.4);animation:spin 1.6s linear infinite}
+.roller:after{content:"";position:absolute;inset:38%;border-radius:50%;background:#1b222a}
+.roller-wrap.fault .roller{animation:shudder .16s linear infinite;box-shadow:inset 0 0 0 6px #6a3a2c,0 0 0 3px rgba(217,131,36,.25)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shudder{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-2px,1px) rotate(-2deg)}75%{transform:translate(2px,-1px) rotate(2deg)}}
+.roller-wrap .rl{font-size:9.5px;color:#9b9282;margin-top:6px;letter-spacing:.06em}
+.roller-wrap .hit{position:absolute;inset:-6px;border-radius:50%;border:1px dashed rgba(240,180,92,.7);animation:pulse 1.2s infinite}
+.thread-path{position:absolute;left:8%;right:8%;top:34px;height:2px;background:linear-gradient(90deg,#f0c98a,#e2ad63);opacity:.7;z-index:1}
+.ctl{margin:9px 0}
+.ctl .lab{display:flex;justify-content:space-between;font-size:11px;color:#b7ad9d;margin-bottom:4px}
+.ctl .lab b{color:#f3c98a;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3a444e}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(#f2c37e,#d18a2e);margin-top:-8px;box-shadow:0 2px 6px rgba(0,0,0,.4);border:0}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#3a444e}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#e0a44e}
+.gauge{display:block;width:100%;height:86px;border-radius:10px;background:#0f151b;margin-top:8px}
+.gauge-legend{display:flex;justify-content:space-between;font-size:10px;color:#8b8375;margin-top:4px}
+.readout-row{display:flex;gap:8px;margin-top:8px}
+.readout-row .r{flex:1;background:rgba(255,255,255,.04);border-radius:10px;padding:7px 9px;font-size:10px;color:#9f9585}
+.readout-row .r b{display:block;font-size:15px;color:#f1e6d2;margin-top:2px;font-variant-numeric:tabular-nums}
+.readout-row .r.good b{color:#7fd6c0}
+.readout-row .r.bad b{color:#f0a184}
+
+
+.seqs{display:flex;flex-direction:column}
+.seq{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px dashed var(--line);opacity:.42;transition:.3s}
+.seq:last-child{border-bottom:0}
+.seq.run,.seq.ok,.seq.bad{opacity:1}
+.seq .sdot{width:10px;height:10px;border-radius:50%;background:#c9bca6;flex:0 0 auto;box-shadow:0 0 0 4px rgba(0,0,0,.03)}
+.seq.run .sdot{background:var(--amber);animation:pulse .8s infinite}
+.seq.ok .sdot{background:var(--teal)}
+.seq.bad .sdot{background:var(--red)}
+.seq .sq-body{flex:1;min-width:0}
+.seq b{display:block;font-size:13px;font-weight:600}
+.seq small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.seq .sres{font-size:10px;color:var(--muted);flex:0 0 auto}
+.seq.ok .sres{color:var(--teal)}
+.seq.bad .sres{color:var(--red)}
+.seq.skip{opacity:.35}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.optgrid.threes{grid-template-columns:1fr 1fr 1fr}
+.opt{text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fffaf1;transition:.15s}
+.opt.chosen{border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,131,36,.13);background:#fff8ec}
+.opt b{display:block;font-size:13px;margin-bottom:3px}
+.opt span{display:block;font-size:10px;color:var(--amber-3);margin-bottom:4px}
+.opt small{display:block;font-size:10.5px;color:var(--muted);line-height:1.5}
+.optgrid.threes .opt{padding:8px}
+.optgrid.threes .opt b{font-size:11.5px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-stat{background:#fffaf1;border:1px solid var(--line);border-radius:12px;padding:10px}
+.mini-stat span{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em}
+.mini-stat b{display:block;font-family:var(--serif);font-size:18px;margin-top:3px}
+
+/* ===== Chapter 2 additions ===== */
+#titleScreen .title-art{-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,#000 88%,transparent 100%)}
+.title-tag2{font-family:var(--serif);font-size:12px;color:#9c8a6d;letter-spacing:.18em;text-align:right;margin:-4px 4px 12px}
+.chapter-link{color:#b9af9e;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ex{border:1.5px solid var(--line);border-radius:14px;padding:11px;text-align:left;background:linear-gradient(180deg,#fffbf3,#f4ecdd);position:relative;min-height:142px;display:flex;flex-direction:column;transition:.18s}
+.ex:active{transform:scale(.98)}
+.ex .no{font-size:9.5px;letter-spacing:.16em;color:var(--amber-3)}
+.ex h4{margin:3px 0 3px;font-family:var(--serif);font-size:16px;font-weight:600}
+.ex .sub{font-size:10px;color:var(--muted);letter-spacing:.03em}
+.ex p{font-size:10.5px;line-height:1.55;color:var(--muted);margin:6px 0 0}
+.ex .st{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.ex.done{border-color:rgba(37,107,99,.45);background:linear-gradient(180deg,#f5fbf7,#eaf5ef)}
+.ex.done .st{color:var(--teal)}
+.ex .tick{width:15px;height:15px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:9px;flex:0 0 auto}
+
+.case-meter{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin:2px 0 12px}
+.case-meter .dots{display:flex;gap:4px}
+.case-meter i{width:22px;height:5px;border-radius:3px;background:#e2d5c1}
+.case-meter i.on{background:var(--teal)}
+
+/* exhibit visuals */
+.exp-visual{margin:12px 0;background:linear-gradient(180deg,#131f26,#0d151a);border-radius:14px;padding:14px;position:relative;overflow:hidden;min-height:170px;display:flex;align-items:center;justify-content:center}
+.exp-visual .tag{position:absolute;top:8px;left:10px;font-size:9px;letter-spacing:.14em;color:rgba(240,230,210,.45)}
+.flask{position:relative;width:120px;height:130px}
+.flask .neck{position:absolute;left:50%;top:0;width:18px;height:42px;margin-left:-9px;background:linear-gradient(90deg,rgba(190,225,230,.18),rgba(220,245,250,.42),rgba(190,225,230,.18));border:1px solid rgba(190,225,230,.35);border-bottom:0;border-radius:4px 4px 0 0}
+.flask .body{position:absolute;left:0;bottom:0;width:120px;height:92px;border-radius:12px 12px 26px 26px;border:1px solid rgba(190,225,230,.35);background:linear-gradient(180deg,rgba(120,170,180,.10),rgba(90,150,165,.28));overflow:hidden}
+.flask .liquid{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,rgba(180,210,160,.25),rgba(120,160,100,.35));animation:bob 2.2s ease-in-out infinite}
+.flask .strip{position:absolute;left:50%;bottom:18px;width:8px;height:44px;margin-left:-4px;border-radius:5px;background:linear-gradient(180deg,#d9b98a,#a9793f);transform-origin:bottom center;transition:transform 1.1s cubic-bezier(.2,.9,.2,1)}
+.flask.stretched .strip{transform:scaleY(1.8) scaleX(.7)}
+.flask .bub{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(230,250,255,.55);animation:bub 1.8s linear infinite}
+.h2-label{position:absolute;right:10px;top:10px;font-size:10px;color:#f0bf76;letter-spacing:.1em}
+.h2-label small{display:block;color:rgba(240,230,210,.45);font-size:8.5px;letter-spacing:.08em}
+
+.cap-tube{width:58px;height:140px;border:1px solid rgba(190,225,230,.35);border-radius:8px;position:relative;background:rgba(120,170,180,.08);overflow:hidden}
+.cap-tube .liq{position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(180deg,rgba(200,225,170,.4),rgba(130,170,110,.45));transition:height 1.4s ease}
+.cap-tube .mark{position:absolute;left:0;right:0;height:1px;background:rgba(240,230,210,.18)}
+.cap-tube .mark.m1{top:38%}.cap-tube .mark.m2{top:52%}
+.flow-chart{display:flex;align-items:flex-end;gap:12px;height:120px;width:150px;position:relative}
+.flow-chart:after{content:"";position:absolute;left:0;right:0;bottom:16px;height:1px;background:rgba(240,230,210,.22)}
+.fc-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.fc-col i{display:block;width:100%;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#e8b064,#c07a28);height:0;transition:height 1s ease}
+.fc-col span{font-size:8.5px;color:rgba(240,230,210,.5)}
+
+.osmo{position:relative;width:170px;height:150px}
+.osmo .tube{position:absolute;bottom:10px;width:30px;height:120px;border:1px solid rgba(190,225,230,.4);border-radius:6px;background:rgba(120,170,180,.08);overflow:hidden}
+.osmo .tube.left{left:18px}
+.osmo .tube.right{right:18px}
+.osmo .tube .col{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(180deg,rgba(150,205,215,.55),rgba(70,130,150,.5));transition:height 1.8s cubic-bezier(.2,.8,.2,1)}
+.osmo .tube.right .col{height:52%}
+.osmo.ran .tube.right .col{height:86%}
+.osmo .link{position:absolute;left:18px;right:18px;bottom:10px;height:22px;border:1px solid rgba(190,225,230,.4);border-top:0;border-radius:0 0 8px 8px;background:rgba(120,170,180,.12)}
+.osmo .membrane{position:absolute;right:30px;bottom:40px;width:6px;height:70px;background:repeating-linear-gradient(180deg,#cfe6e3 0 3px,transparent 3px 6px);opacity:.55;border-radius:2px}
+.osmo .tagm{position:absolute;right:8px;bottom:112px;font-size:8.5px;color:rgba(240,230,210,.45)}
+
+.film-pair{display:flex;gap:12px;align-items:center}
+.film{width:112px;height:112px;border-radius:8px;background:#070b0d;border:1px solid rgba(190,225,230,.25);position:relative;overflow:hidden}
+.film svg{width:100%;height:100%}
+.film .cap{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:8.5px;color:rgba(240,230,210,.5)}
+
+/* debate */
+.hall-quote{background:linear-gradient(180deg,#1d242c,#161c23);color:#f2e9d9;border-radius:14px;padding:14px;position:relative;margin:10px 0 12px;border:1px solid rgba(255,255,255,.07)}
+.hall-quote .who{font-size:10px;letter-spacing:.12em;color:#c9a96b;margin-bottom:6px}
+.hall-quote p{margin:0;font-family:var(--serif);font-size:15.5px;line-height:1.8;color:#f2e9d9}
+.rebuttal{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fffaf1;margin-bottom:8px;font-size:12.5px;line-height:1.65;transition:.15s}
+.rebuttal:active{transform:scale(.99)}
+.rebuttal.good{border-color:var(--teal);background:#f2faf6}
+.rebuttal.partial{border-color:var(--amber);background:#fff8ec}
+.rebuttal.bad{border-color:var(--red);background:#fdf3f0}
+.rebuttal b{display:block;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+.meter{display:flex;gap:5px;margin:4px 0 10px}
+.meter i{flex:1;height:6px;border-radius:3px;background:#e2d5c1;transition:.4s}
+.meter i.on{background:var(--amber)}
+.verdict-stamp{display:inline-block;border:2px solid var(--red);color:var(--red);font-family:var(--serif);font-size:20px;letter-spacing:.2em;padding:6px 12px;border-radius:4px;transform:rotate(-6deg);opacity:.75;margin:10px auto}
+.debate-round{font-size:10px;color:var(--muted);letter-spacing:.1em;margin-bottom:4px}
+
+/* factory spec */
+.spec-panel{background:linear-gradient(180deg,#1b222a,#141a21);border-radius:16px;padding:14px;color:#e8dfd0;margin-bottom:12px;border:1px solid rgba(255,255,255,.06)}
+.spec-panel .order{font-family:var(--serif);font-size:16px;color:#f6ebd8;margin:0 0 4px}
+.spec-panel .order small{font-family:var(--sans);font-size:10px;color:#a99f8e;letter-spacing:.06em;margin-left:6px}
+.spec-targets{margin:10px 0 4px}
+.spec-target{display:grid;grid-template-columns:56px 1fr 58px;gap:8px;align-items:center;font-size:11px;color:#b7ad9d;margin-bottom:7px}
+.spec-target .bar{height:6px;background:#2b333d;border-radius:99px;position:relative}
+.spec-target .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e2a45a,#c07a28);transition:width .4s}
+.spec-target .bar b{position:absolute;top:-3px;width:1.5px;height:12px;background:rgba(255,255,255,.5)}
+.spec-target .v{text-align:right;font-variant-numeric:tabular-nums;color:#f1e6d2;font-weight:700}
+.spec-target.ok .v{color:#7fd6c0}
+.spec-target.bad .v{color:#f0a184}
+.spec-slider{margin:13px 0}
+.spec-slider .lab{display:flex;justify-content:space-between;font-size:11px;color:#b7ad9d;margin-bottom:3px}
+.spec-slider .lab b{color:#f3c98a;font-variant-numeric:tabular-nums}
+.spec-slider .hint{font-size:9.5px;color:#8b8375;margin-top:1px}
+.spec-preview{display:flex;gap:10px;align-items:center;margin-top:8px}
+.spec-preview .icon{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:20px}
+.spec-preview .txt{font-size:10.5px;color:#a99f8e;line-height:1.5;flex:1}
+
+/* timeline & table */
+.timeline{position:relative;padding-left:18px;margin:8px 0}
+.timeline:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.tl{position:relative;padding:9px 0}
+.tl:before{content:"";position:absolute;left:-17px;top:14px;width:8px;height:8px;border-radius:50%;background:#cfc2ae;box-shadow:0 0 0 3px var(--paper)}
+.tl.key:before{background:var(--amber)}
+.tl .y{font-family:var(--serif);font-size:12.5px;color:var(--amber-3);letter-spacing:.03em}
+.tl b{display:block;font-size:12.5px;margin-top:1px}
+.tl p{font-size:11px;color:var(--muted);margin:2px 0 0;line-height:1.6}
+.cmp-table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0}
+.cmp-table th{font-size:10px;letter-spacing:.08em;color:var(--muted);text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-weight:600}
+.cmp-table td{padding:8px 6px;border-bottom:1px solid var(--line-2);vertical-align:top;line-height:1.55}
+.cmp-table td:first-child{color:var(--muted);width:64px}
+.cmp-table tr:last-child td{border-bottom:0}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+
+/* small extras */
+.art-note{font-size:10.5px;color:var(--muted);line-height:1.7;margin:8px 2px 0}
+.subhead{font-family:var(--serif);font-size:15px;margin:14px 0 6px}
+.hero-line{font-family:var(--serif);font-size:17px;line-height:1.8;margin:4px 0 10px;letter-spacing:.02em}
+@media (max-width:360px){.ex-grid{gap:8px}.ex{padding:9px}}
+
+/* ===== in-progress experiment animations ===== */
+.run-visual{min-height:210px}
+.run-visual .flask .strip{transition:transform 1.25s cubic-bezier(.2,.9,.2,1)}
+.run-visual .flask .liquid{transition:height 1.6s ease,background 1.6s ease}
+.run-visual .flask.stretch .strip{transform:scaleY(1.9) scaleX(.7)}
+.run-visual .flask.stretch .liquid{height:74%;background:linear-gradient(180deg,rgba(225,195,130,.32),rgba(175,140,80,.46))}
+.run-badge{position:absolute;right:12px;bottom:12px;font-size:10px;letter-spacing:.12em;color:#9fe0c8;border:1px solid rgba(127,214,192,.5);padding:3px 8px;border-radius:999px;opacity:0;transform:translateY(4px);transition:.45s;background:rgba(16,42,38,.6)}
+.run-badge.on{opacity:1;transform:none}
+.stopwatch{position:absolute;left:12px;bottom:12px;font-family:var(--serif);font-size:23px;color:#f3c98a;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.stopwatch small{display:block;font-family:var(--sans);font-size:8px;letter-spacing:.14em;color:rgba(240,230,210,.45);margin-top:2px}
+.stopwatch.right{left:auto;right:12px;text-align:right}
+.run-progress{height:3px;background:#e2d5c1;border-radius:2px;overflow:hidden;margin-top:13px}
+.run-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e2a45a,#c07a28);border-radius:2px}
+.run-status{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-top:9px;min-height:1.5em;gap:8px}
+.run-status .left{display:flex;align-items:center;gap:6px;min-width:0}
+.run-status .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 1s infinite;flex:0 0 auto}
+.run-visual .cap-tube .liq{transition:height 2s cubic-bezier(.3,.8,.3,1)}
+.run-visual .fc-col i{transition:height .55s cubic-bezier(.2,.9,.2,1)}
+.run-visual .osmo .tube.right .col{transition:height 2.4s cubic-bezier(.2,.8,.2,1)}
+.run-visual .film svg{opacity:0;transition:opacity .9s ease;position:relative;z-index:1}
+.run-visual .film.dev svg{opacity:1}
+.scanline{position:absolute;left:6%;right:6%;height:2px;top:14%;background:linear-gradient(90deg,transparent,rgba(159,224,255,.95),transparent);box-shadow:0 0 12px rgba(127,214,224,.8);animation:scanmove 1.6s ease-in-out infinite;z-index:2;border-radius:2px}
+@keyframes scanmove{0%,100%{top:12%;opacity:.15}50%{top:86%;opacity:.95}}
+.run-visual .film .cap{z-index:3}
+.stopwatch.top{top:10px;bottom:auto}
+.run-visual .film .cap{letter-spacing:.08em}
+</style>
+</head>
+<body>
+<section id="titleScreen" class="screen">
+  <div class="screen-inner">
+    <div class="title-art">
+      <svg viewBox="0 0 400 300" aria-hidden="true">
+        <defs>
+          <radialGradient id="c2glow" cx="50%" cy="42%" r="55%">
+            <stop offset="0%" stop-color="#f0b35c" stop-opacity=".45"/>
+            <stop offset="55%" stop-color="#d98324" stop-opacity=".11"/>
+            <stop offset="100%" stop-color="#d98324" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="c2chain" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8a6a3f"/><stop offset="45%" stop-color="#ffd9a0"/><stop offset="100%" stop-color="#c08a44"/>
+          </linearGradient>
+          <linearGradient id="c2cloth" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3b4b57"/><stop offset="100%" stop-color="#22303a"/>
+          </linearGradient>
+          <linearGradient id="c2beam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffd9a0" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="#ffd9a0" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+                <ellipse cx="200" cy="150" rx="200" ry="150" fill="url(#c2glow)"/>
+        <g fill="none" stroke="#5a7d8a" opacity=".28">
+          <circle cx="200" cy="158" r="34"/><circle cx="200" cy="158" r="52"/><circle cx="200" cy="158" r="72"/>
+          <circle cx="200" cy="158" r="94" stroke-dasharray="2 7"/>
+          <path d="M200 64 A94 94 0 0 1 294 158" stroke="#e8bb79" stroke-opacity=".55" stroke-width="2"/>
+          <path d="M200 252 A94 94 0 0 1 106 158" stroke="#e8bb79" stroke-opacity=".3"/>
+        </g>
+        <path d="M186 0 L214 0 L250 158 L150 158 Z" fill="url(#c2beam)" opacity=".7"/>
+        <g stroke="url(#c2chain)" stroke-width="2.2" fill="none" stroke-linecap="round">
+          <path d="M44 198 C 92 166, 124 194, 152 186 C 174 180, 176 156, 200 152 C 224 148, 232 178, 258 176 C 292 173, 306 136, 356 146"/>
+        </g>
+        <g fill="#ffd9a0">
+          <circle cx="44" cy="198" r="4"/><circle cx="98" cy="176" r="3.4"/><circle cx="152" cy="186" r="3.6"/>
+          <circle cx="200" cy="152" r="4.6"/><circle cx="258" cy="176" r="3.6"/><circle cx="306" cy="146" r="3.4"/><circle cx="356" cy="146" r="3.8"/>
+        </g>
+        <circle cx="200" cy="152" r="11" fill="none" stroke="#ffe3b0" stroke-opacity=".6"/>
+        <circle cx="200" cy="152" r="20" fill="none" stroke="#ffe3b0" stroke-opacity=".2"/>
+        <g transform="translate(246 210) rotate(-8)">
+          <rect x="0" y="0" width="112" height="70" rx="4" fill="url(#c2cloth)" stroke="#4d5c68" stroke-width="1"/>
+          <g stroke="#60727f" stroke-width=".8" opacity=".85">
+            <path d="M0 11 H112 M0 24 H112 M0 37 H112 M0 50 H112 M0 63 H112"/>
+            <path d="M11 0 V70 M28 0 V70 M45 0 V70 M62 0 V70 M79 0 V70 M96 0 V70"/>
+          </g>
+          <path d="M0 18 C 20 24, 30 42, 20 54" fill="none" stroke="#f3c37c" stroke-width="1.2" opacity=".7"/>
+          <rect width="112" height="70" rx="4" fill="none" stroke="#f6c882" stroke-opacity=".3"/>
+        </g>
+        <g opacity=".3" stroke="#46525e" stroke-width=".7"><path d="M0 262 H400 M0 276 H400 M0 290 H400"/></g>
+        <g fill="#f0c98a" opacity=".55"><circle cx="88" cy="230" r="1.4"/><circle cx="330" cy="220" r="1.2"/><circle cx="300" cy="250" r="1"/></g>
+      </svg>
+    </div>
+    <div class="title-tag2">证据 · 论战 · 规格单</div>
+    <div class="title-copy">
+      <p class="kicker"><span>万物如何成为可能</span> · 第二章</p>
+      <h1>一根链的审判</h1>
+      <p>1922 年，橡胶、纤维素这样的东西，被说成“小分子抱成的一团”。一个化学家偏要说：它们是一根很长的分子。<br>接下来的三十年，是一连串实验、一场场争论，和一张最终能写进工厂的规格单。</p>
+      <div class="title-actions">
+        <button class="btn amber wide" id="btnStart">开始第二章</button>
+        <button class="btn ghost wide hidden" id="btnContinue">继续上次（<span id="saveInfo"></span>）</button>
+      </div>
+      <div class="title-foot">
+        <button id="btnAbout">关于史实与虚构</button>
+        <button id="btnSoundTitle">声音：开</button>
+        <a class="chapter-link" href="chapter1.html" target="_blank" rel="noopener">回看第一章</a>
+        <span style="color:#6b6458">约 20–30 分钟</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gameScreen" class="screen hidden">
+  <div id="gameFrame">
+    <header id="hud">
+      <div class="hud-title">
+        <span class="ch">一根链的审判</span>
+        <span class="loc" id="hudLoc">证据台</span>
+      </div>
+      <button class="hud-btn" id="btnNotes" aria-label="研究笔记">
+        <svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/><path d="M9 8h6M9 11.5h4"/></svg>
+        <span class="badge hidden" id="notesBadge">0</span>
+      </button>
+      <button class="hud-btn" id="btnCase" aria-label="案卷">
+        <svg viewBox="0 0 24 24"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H10l2 2h6.5A1.5 1.5 0 0 1 20 9.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M8 12h8M8 15.5h5"/></svg>
+        <span class="badge hidden" id="caseBadge">0</span>
+      </button>
+      <button class="hud-btn" id="btnMenu" aria-label="菜单">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+      </button>
+    </header>
+    <div class="progress" id="progress">
+      <div class="p on" data-p="evidence"><span class="dot"></span>证据</div><span class="bar"></span>
+      <div class="p" data-p="debate"><span class="dot"></span>论战</div><span class="bar"></span>
+      <div class="p" data-p="factory"><span class="dot"></span>工厂</div>
+    </div>
+    <div id="stageWrap">
+      <main id="stage"></main>
+      <div id="dialogLayer" class="hidden"></div>
+    </div>
+  </div>
+</section>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<script>
+'use strict';
+/* ============================================================
+   一根链的审判 — 第二章
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function shuffle(a) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+  return b;
+}
+function ensureOrder(key, n) {
+  if (!S.orders) S.orders = {};
+  if (!S.orders[key] || S.orders[key].length !== n) S.orders[key] = shuffle(Array.from({ length: n }, (_, i) => i));
+  return S.orders[key];
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------------- sound ---------------- */
+const AudioKit = {
+  ctx: null, on: false,
+  init() {
+    try { this.on = JSON.parse(localStorage.getItem('ys2-sound') || 'true'); } catch (e) { this.on = true; }
+    if (localStorage.getItem('ys2-sound') === null) this.on = true;
+  },
+  ensure() {
+    if (!this.on) return;
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  tone(f, d, type = 'sine', g = 0.04, slide = 0) {
+    if (!this.on) return;
+    this.ensure();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), ga = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    ga.gain.setValueAtTime(0.0001, t);
+    ga.gain.linearRampToValueAtTime(g, t + 0.012);
+    ga.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(ga); ga.connect(this.ctx.destination);
+    o.start(t); o.stop(t + d + 0.03);
+  },
+  click() { this.tone(560, 0.05, 'triangle', 0.028); },
+  ok() { this.tone(640, 0.1, 'sine', 0.045); setTimeout(() => this.tone(860, 0.18, 'sine', 0.04), 85); },
+  chime() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.3, 'sine', 0.035), i * 110)); },
+  fail() { this.tone(200, 0.22, 'sawtooth', 0.03, -90); },
+  set(on) { this.on = on; try { localStorage.setItem('ys2-sound', JSON.stringify(on)); } catch (e) {} }
+};
+AudioKit.init();
+
+/* ---------------- state ---------------- */
+const KEY = 'yichain-v1';
+function freshState() {
+  return {
+    ver: 2, act: 1, loc: 'evidence',
+    exhibits: {}, predictions: {}, insights: 0, orders: {}, evidenceFirst: 0, tried: {},
+    debate: { idx: 0, score: 0, answers: [], feedback: null, done: false },
+    factory: { tab: '1925', orderIdx: 0, specs: [], done: false, oldSeen: false },
+    notes: [], achievements: [], flags: {},
+    ended: false, startedAt: Date.now(), elapsed: 0
+  };
+}
+let S = freshState();
+let inGame = false;
+let dlg = { active: false, queue: [], idx: 0, onDone: null, typing: null, timer: null };
+let sheetLocked = false;
+
+function save() {
+  if (!inGame) return;
+  if (!S.ended) S.elapsed = Date.now() - S.startedAt;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+function hasSave() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    return !!d && !d.ended;
+  } catch (e) { return false; }
+}
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || !d.ver) return false;
+    S = Object.assign(freshState(), d);
+    S.debate = Object.assign({ idx: 0, score: 0, answers: [], feedback: null, done: false }, d.debate || {});
+    if (!S.orders) S.orders = {};
+    S.factory = Object.assign({ tab: '1925', orderIdx: 0, specs: [], done: false, oldSeen: false }, d.factory || {});
+    return true;
+  } catch (e) { return false; }
+}
+function resetGame() {
+  inGame = false;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  S = freshState();
+  closeSheet(); hideDialog();
+  $('#gameScreen').classList.add('hidden');
+  $('#titleScreen').classList.remove('hidden');
+  refreshTitle();
+}
+function grantNote(id) {
+  if (S.notes.includes(id)) return false;
+  S.notes.push(id); save(); updateHUD();
+  setTimeout(() => toast('研究笔记 +1：' + NOTES[id].title), 420);
+  return true;
+}
+function grantAch(id) {
+  if (S.achievements.includes(id)) return false;
+  S.achievements.push(id); save();
+  toast('成就：' + ACHIEVEMENTS[id]);
+  AudioKit.chime();
+  return true;
+}
+function hasAllEvidence() { return ['hydro', 'visc', 'osm', 'xray'].every(k => S.exhibits[k]); }
+function evidenceCount() { return ['hydro', 'visc', 'osm', 'xray'].filter(k => S.exhibits[k]).length; }
+
+/* ---------------- notes & achievements ---------------- */
+const NOTES = {
+  proposal: { year: '1920', title: '大分子假说', tag: '史实', body: '施陶丁格在《论聚合》中提出：橡胶、纤维素、蛋白质这类物质，本身就是由成千上万个原子用共价键连成的长链分子，而不是小分子靠次级作用聚成的一团。' },
+  hydrogen: { year: '1922', title: '氢化橡胶', tag: '史实', body: '施陶丁格与弗里奇把橡胶氢化，破坏其中的双键。如果橡胶只是小分子靠双键抱团，氢化后应该散掉；但它仍然保留橡胶的弹性。这个实验削弱了“双键聚集”解释，但还不能单独证明长链。' },
+  dusseldorf: { year: '1926', title: '杜塞尔多夫论战', tag: '史实', body: '在德国自然科学家与医生协会年会上，施陶丁格与“胶体/胶束”派正面交锋。会场没有被说服；但争论的问题从“有没有大分子”变成了“大分子有多长、怎样排列”。“大分子”这个词也因此进入更多人的视野。' },
+  centrifuge: { year: '1925', title: '超离心机', tag: '史实', body: '斯维德伯格在 1920 年代中期用超离心机测量蛋白质等大分子的沉降速度，给出独立的分子量数值。它不依赖“长链”假说，却给出同样量级的巨大结果。' },
+  viscosity: { year: '1927–30', title: '黏度定律', tag: '史实', body: '施陶丁格发现，同类聚合物稀溶液的比黏度与浓度之比，和分子量近似成正比（ηsp/c = Km·M）。这成了工业上最常用的分子量测量法，一直沿用至今。' },
+  xray: { year: '1928', title: 'X 射线与纤维', tag: '史实', body: 'X 射线衍射显示，拉伸后的纤维和橡胶出现取向的有序图样。迈耶与马克在 1928–1929 年据此建立纤维素和橡胶的链模型。它证明了排列与取向，但不能单独证明共价长链。' },
+  synthetic: { year: '1931–1935', title: '合成出来的判决', tag: '史实', body: '杜邦的卡罗瑟斯团队做出氯丁橡胶（1931）和尼龙 66（1935）——结构已知、由小分子合成的高聚物。它们表现出与天然高分子同样的行为。争论的重心从此转向链长、分布与取向。' },
+  factory: { year: '1940s', title: '规格单进入工厂', tag: '史实', body: '聚合度、黏度、牵伸比、结晶度成为纤维厂的日常指标。尼龙丝袜（1940）、轮胎帘子线、降落伞和绳索，让“设计分子”变成了工业能力。' },
+  nobel: { year: '1953', title: '诺贝尔奖', tag: '史实', body: '施陶丁格获诺贝尔化学奖，表彰他在高分子化学领域的发现。此时，“大分子”早已不是异端，而是教科书与工厂的共同语言。' }
+};
+const NOTE_ORDER = ['proposal', 'hydrogen', 'centrifuge', 'dusseldorf', 'viscosity', 'xray', 'synthetic', 'factory', 'nobel'];
+const ACHIEVEMENTS = {
+  first_evidence: '第一份证据',
+  four_evidence: '案卷齐了',
+  concession: '承认边界',
+  full_debate: '四条都接住了',
+  old_mill: '1925 年的眼睛',
+  socks: '规格单：袜子',
+  tire: '规格单：帘子线',
+  sharp_eye: '四份证据，一次看对',
+  finished: '让概念落地'
+};
+
+/* ---------------- UI primitives ---------------- */
+function toast(msg, ms) {
+  const root = $('#toastRoot');
+  while (root.children.length >= 2) root.removeChild(root.firstChild);
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  root.appendChild(t);
+  setTimeout(() => t.remove(), (ms || 2600) + 200);
+}
+function openSheet(opts) {
+  sheetLocked = opts.closable === false;
+  const root = $('#modalRoot');
+  const actions = (opts.actions || []).map((a, i) =>
+    '<button class="btn ' + (a.cls || 'ghost') + '" data-act="' + i + '">' + a.label + '</button>'
+  ).join('');
+  root.innerHTML =
+    '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="grabber"></div>' +
+      '<div class="sheet-head"><div><h2>' + (opts.title || '') + '</h2>' +
+        (opts.kicker ? '<div class="eyebrow" style="margin-top:4px">' + opts.kicker + '</div>' : '') +
+      '</div>' +
+      (opts.closable === false ? '' : '<button class="x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>') +
+      '</div>' +
+      '<div class="sheet-body">' + (opts.body || '') + '</div>' +
+      (actions ? '<div class="sheet-actions">' + actions + '</div>' : '') +
+    '</div>';
+  root.classList.add('open');
+  if (opts.closable !== false) {
+    root.querySelector('[data-close]').addEventListener('click', () => { AudioKit.click(); closeSheet(); });
+    root.onclick = e => { if (e.target === root) closeSheet(); };
+  } else { root.onclick = null; }
+  (opts.actions || []).forEach((a, i) => {
+    const btn = root.querySelector('[data-act="' + i + '"]');
+    if (btn) btn.addEventListener('click', () => { AudioKit.click(); if (a.onClick) a.onClick(); else closeSheet(); });
+  });
+  if (opts.onMount) opts.onMount(root);
+  return root;
+}
+function closeSheet() {
+  sheetLocked = false;
+  const root = $('#modalRoot');
+  root.classList.remove('open');
+  root.innerHTML = '';
+}
+
+/* ---------------- dialogue ---------------- */
+function say(lines, onDone) {
+  dlg.queue = Array.isArray(lines) ? lines.slice() : [lines];
+  dlg.idx = 0; dlg.onDone = onDone || null; dlg.active = true;
+  $('#dialogLayer').classList.remove('hidden');
+  $('#stage').classList.add('locked');
+  renderDialogLine();
+}
+function renderDialogLine() {
+  const line = dlg.queue[dlg.idx];
+  if (!line) return;
+  const face = line.who ? line.who.slice(0, 1) : '？';
+  $('#dialogLayer').innerHTML =
+    '<div class="dlg"><div class="dlg-card">' +
+      '<div class="dlg-who"><span class="dlg-face">' + esc(face) + '</span>' +
+        '<span class="n">' + esc(line.who || '') + '</span>' +
+        (line.role ? '<span class="r">' + esc(line.role) + '</span>' : '') +
+      '</div><div class="dlg-text" id="dlgText"></div><div class="dlg-next">轻触继续</div>' +
+    '</div></div>';
+  const el = $('#dlgText');
+  const full = line.text || '';
+  el.textContent = '';
+  clearInterval(dlg.timer);
+  let i = 0;
+  dlg.timer = setInterval(() => {
+    i += 1; el.textContent = full.slice(0, i);
+    if (i >= full.length) { clearInterval(dlg.timer); dlg.timer = null; }
+  }, 24);
+  $('#dialogLayer').onclick = () => {
+    if (dlg.timer) { clearInterval(dlg.timer); dlg.timer = null; el.textContent = full; return; }
+    dlg.idx += 1;
+    if (dlg.idx < dlg.queue.length) { AudioKit.click(); renderDialogLine(); }
+    else {
+      const cb = dlg.onDone; hideDialog();
+      if (cb) setTimeout(cb, 120);
+    }
+  };
+}
+function hideDialog() {
+  clearInterval(dlg.timer); dlg.timer = null;
+  dlg.active = false;
+  $('#dialogLayer').classList.add('hidden');
+  $('#dialogLayer').innerHTML = '';
+  $('#dialogLayer').onclick = null;
+  $('#stage').classList.remove('locked');
+}
+
+/* ---------------- HUD / title ---------------- */
+const LOC_NAME = { evidence: '证据台', debate: '辩论厅', factory: '工厂' };
+function updateHUD() {
+  $('#hudLoc').textContent = LOC_NAME[S.loc] || '';
+  const order = ['evidence', 'debate', 'factory'];
+  const cur = order.indexOf(S.loc);
+  const doneMap = { evidence: hasAllEvidence(), debate: !!S.debate.done, factory: !!S.factory.done };
+  $$('#progress .p').forEach(p => {
+    const i = order.indexOf(p.dataset.p);
+    p.classList.toggle('on', i === cur && !doneMap[p.dataset.p]);
+    p.classList.toggle('done', !!doneMap[p.dataset.p] || i < cur);
+  });
+  const nb = $('#notesBadge'), cb = $('#caseBadge');
+  nb.textContent = S.notes.length; nb.classList.toggle('hidden', S.notes.length === 0);
+  cb.textContent = evidenceCount(); cb.classList.toggle('hidden', evidenceCount() === 0);
+}
+function refreshTitle() {
+  const showContinue = hasSave();
+  $('#btnContinue').classList.toggle('hidden', !showContinue);
+  $('#btnStart').textContent = showContinue ? '重新开始' : '开始第二章';
+  $('#btnSoundTitle').textContent = '声音：' + (AudioKit.on ? '开' : '关');
+  if (showContinue) {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      $('#saveInfo').textContent = LOC_NAME[d.loc] || '证据台';
+    } catch (e) {}
+  }
+}
+function achievementsHTML() {
+  return Object.keys(ACHIEVEMENTS).map(k =>
+    '<span class="chip ' + (S.achievements.includes(k) ? 'amber' : '') + '" style="' + (S.achievements.includes(k) ? '' : 'opacity:.4') + '">' +
+    (S.achievements.includes(k) ? '✦ ' : '· ') + ACHIEVEMENTS[k] + '</span>'
+  ).join('');
+}
+function openNotes() {
+  const body = '<p class="small muted" style="margin-bottom:8px">这章的年表，每一格都有出处。笔记只在你亲手遇到那个问题时打开。</p>' +
+    NOTE_ORDER.map(id => {
+      const n = NOTES[id], on = S.notes.includes(id);
+      if (!on) return '<div class="note locked" style="padding:8px 0"><div class="year">' + n.year + '</div>' +
+        '<div><p style="margin:0;font-size:11.5px">还没遇到 <span class="chip" style="font-size:9px;margin-left:6px">' + n.tag + '</span></p></div></div>';
+      return '<div class="note"><div class="year">' + n.year + '</div><div><h4>' + n.title +
+        ' <span class="chip" style="font-size:9px">' + n.tag + '</span></h4><p>' + n.body + '</p></div></div>';
+    }).join('');
+  openSheet({ title: '研究笔记', kicker: '史实 · ' + S.notes.length + ' / ' + NOTE_ORDER.length, body, actions: [{ label: '收起', cls: 'ghost', onClick: closeSheet }] });
+}
+function openCase() {
+  const items = [
+    { k: 'hydro', no: '一', t: '氢化橡胶', y: '1922', d: '把双键氢化掉，看它散不散。' },
+    { k: 'visc', no: '二', t: '黏度', y: '1927', d: '稀释之后，黏度还剩下多少。' },
+    { k: 'osm', no: '三', t: '渗透压', y: '1926', d: '数一数溶液里到底有多少个粒子。' },
+    { k: 'xray', no: '四', t: 'X 射线', y: '1928', d: '拉伸之后，链有没有排整齐。' }
+  ];
+  const body = '<p class="small muted" style="margin-bottom:8px">案卷里每多一份证据，能回答的问题就多一点，但不能回答的问题也还在。</p>' +
+    items.map(it => '<div class="note" style="align-items:center"><div class="year">' + it.y + '</div><div style="flex:1"><h4>' + it.no + ' · ' + it.t + '</h4><p>' + it.d + '</p></div>' +
+      '<span class="chip ' + (S.exhibits[it.k] ? 'teal' : '') + '">' + (S.exhibits[it.k] ? '已收录' : '未收录') + '</span></div>').join('');
+  openSheet({ title: '案卷', kicker: evidenceCount() + ' / 4', body, actions: [{ label: '收起', cls: 'ghost', onClick: closeSheet }] });
+}
+function openAbout() {
+  openSheet({
+    title: '关于史实与虚构', kicker: '第二章 · 制作说明',
+    body:
+      '<p><b>真事：</b>1920 年施陶丁格提出大分子假说；1922 年氢化橡胶实验；1926 年杜塞尔多夫年会上的论战；1927 年前后的黏度定律；1928–1929 年迈耶与马克的 X 射线链模型；1931 年氯丁橡胶、1935 年尼龙 66；1940 年尼龙丝袜上市；1953 年施陶丁格获诺贝尔化学奖。</p>' +
+      '<p><b>虚构：</b>“你”这个助手、弗赖堡实验室的具体对话、辩论会场上的逐句台词，都是根据史料改写的戏剧化场景。真实论战没有逐字稿，学者们的立场也比三句话复杂得多。</p>' +
+      '<p><b>结论的尺度：</b>“高分子”不是一个瞬间被确定的。1920 年提出，1926 年公开争论，1930 年代合成高聚物提供决定性证据，1940 年代成为教科书与工厂的常识，1953 年诺贝尔奖是公开的加冕。游戏里的“判决”是叙事装置，不是历史日期。</p>' +
+      '<p><b>纺织业：</b>1920 年代能选的是棉、毛、丝、粘胶、醋酸纤维；1940 年代起，尼龙、涤纶、腈纶等合成纤维出现，工厂开始按聚合度、牵伸、结晶度写规格。这个变化不是一夜发生的，战争、石化工业和设备改造都在其中。</p><p><b>数字：</b>渗透压与黏度的具体数字为示意，用来呈现数量级；规格单里的强度、伸长、染色、耐热也是游戏化模型，不是真实配方。</p>',
+    actions: [{ label: '知道了', cls: 'primary', onClick: closeSheet }]
+  });
+}
+function openMenu() {
+  openSheet({
+    title: '暂停', kicker: S.ended ? '本章已完成' : '进度会自动保存',
+    body: '<div class="btn-group" style="flex-direction:column">' +
+      '<button class="btn ghost" id="menuNotes">研究笔记（' + S.notes.length + '）</button>' +
+      '<button class="btn ghost" id="menuCase">案卷（' + evidenceCount() + '/4）</button>' +
+      '<button class="btn ghost" id="menuSound">声音：' + (AudioKit.on ? '开' : '关') + '</button>' +
+      '<button class="btn ghost" id="menuHelp">怎么玩</button>' +
+      '<button class="btn ghost" id="menuAbout">关于史实与虚构</button>' +
+      '</div><div class="hr"></div>' +
+      '<button class="btn wide" id="menuRestart" style="color:#8f3424">重新开始这一章</button>' +
+      '<button class="btn wide ghost" id="menuTitle" style="margin-top:8px">回到标题</button>',
+    actions: []
+  });
+  $('#menuNotes').onclick = () => { closeSheet(); openNotes(); };
+  $('#menuCase').onclick = () => { closeSheet(); openCase(); };
+  $('#menuSound').onclick = e => { AudioKit.set(!AudioKit.on); e.target.textContent = '声音：' + (AudioKit.on ? '开' : '关'); AudioKit.click(); };
+  $('#menuHelp').onclick = () => { closeSheet(); openHelp(); };
+  $('#menuAbout').onclick = () => { closeSheet(); openAbout(); };
+  $('#menuRestart').onclick = () => { closeSheet(); confirmRestart(); };
+  $('#menuTitle').onclick = () => { closeSheet(); $('#gameScreen').classList.add('hidden'); $('#titleScreen').classList.remove('hidden'); refreshTitle(); };
+}
+function openHelp() {
+  openSheet({
+    title: '怎么玩', kicker: '三个场景，一条链',
+    body: '<p><b>证据台</b>：四件证据。每件先看实验，再判断它到底证明了什么。答错可以重看数据，但“一次看对”会记在结局里。</p>' +
+      '<p><b>辩论厅</b>：1926 年的会场。每个回合只有一次机会；有些反驳很强，有些只是听起来像。说出口就收不回。</p>' +
+      '<p><b>工厂</b>：用 1940 年的工具写一张纤维规格单：聚合度、牵伸、结晶度。目标会变，尺寸会打架。</p>' +
+      '<p class="small muted">右上角的案卷收集证据，笔记收集史实。进度自动保存在这台设备上。</p>',
+    actions: [{ label: '好', cls: 'primary', onClick: closeSheet }]
+  });
+}
+function confirmRestart() {
+  openSheet({
+    title: '重新开始？', kicker: '当前进度会清空',
+    body: '<p>证据、笔记和成就都会清空。</p>',
+    actions: [
+      { label: '重新开始', cls: 'amber', onClick: () => { closeSheet(); resetGame(); setTimeout(startNew, 120); } },
+      { label: '取消', cls: 'ghost', onClick: closeSheet }
+    ]
+  });
+}
+/* ---------------- scene art ---------------- */
+function artEvidence() {
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="e2bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#172832"/><stop offset="60%" stop-color="#101a21"/><stop offset="1" stop-color="#0a1014"/></linearGradient>
+    <radialGradient id="e2lamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe0ae" stop-opacity=".85"/><stop offset="1" stop-color="#ffe0ae" stop-opacity="0"/></radialGradient>
+    <radialGradient id="e2film" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bfe8ee" stop-opacity=".5"/><stop offset="1" stop-color="#bfe8ee" stop-opacity="0"/></radialGradient>
+    <linearGradient id="e2glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe0e2" stop-opacity=".35"/><stop offset="1" stop-color="#7fb0b6" stop-opacity=".1"/></linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#e2bg)"/>
+  <path d="M0 150 H400 V220 H0 Z" fill="#1a2228"/>
+  <path d="M0 150 H400" stroke="#3a4952" stroke-width="2"/>
+  <g opacity=".5" stroke="#2b3a44" stroke-width="1">
+    <path d="M24 60 H120 M24 76 H112"/><path d="M280 50 H380 M280 66 H366"/>
+  </g>
+  <g>
+    <path d="M318 34 V96" stroke="#2e3a42" stroke-width="2"/>
+    <path d="M304 96 h28 l8 12 h-44 z" fill="#39464f"/>
+    <ellipse cx="318" cy="118" rx="52" ry="34" fill="url(#e2lamp)" opacity=".55"/>
+    <circle cx="318" cy="110" r="3.4" fill="#ffe6ba"/>
+  </g>
+  <g opacity=".55">
+    <rect x="300" y="28" width="118" height="72" rx="3" fill="#101a20" stroke="#2c3a44"/>
+  </g>
+  <g opacity=".4" fill="#bfe8ee"><circle cx="320" cy="120" r="1.2"/><circle cx="310" cy="132" r=".9"/><circle cx="330" cy="138" r="1"/></g>
+  <g transform="translate(250 104)" opacity=".85">
+    <rect x="0" y="0" width="92" height="48" rx="3" fill="#0c1418" stroke="#37474f"/>
+    <g stroke="#7fd6c0" stroke-width=".8" opacity=".6"><path d="M8 14 H84 M8 24 H84 M8 34 H84"/></g>
+    <circle cx="32" cy="24" r="9" fill="none" stroke="#9fdfe8" stroke-opacity=".5"/>
+    <circle cx="32" cy="24" r="15" fill="none" stroke="#9fdfe8" stroke-opacity=".25" stroke-dasharray="2 4"/>
+    <circle cx="70" cy="24" r="9" fill="none" stroke="#9fdfe8" stroke-opacity=".5"/>
+  </g>
+  <g transform="translate(66 92)">
+    <rect x="0" y="0" width="16" height="58" rx="6" fill="url(#e2glass)" stroke="#7fb0b6" stroke-opacity=".4"/>
+    <rect x="2" y="20" width="12" height="34" rx="5" fill="#b8d8a8" opacity=".45"/>
+    <rect x="-4" y="-6" width="24" height="8" rx="3" fill="#475760"/>
+    <path d="M30 0 h34 v10 h-34z" fill="#2a343c"/>
+    <path d="M30 14 h30" stroke="#5a6a75" stroke-width="1"/>
+  </g>
+  <g transform="translate(132 112)">
+    <path d="M0 38 V14 h12 v24" fill="url(#e2glass)" stroke="#7fb0b6" stroke-opacity=".35"/>
+    <path d="M44 38 V14 h12 v24" fill="url(#e2glass)" stroke="#7fb0b6" stroke-opacity=".35"/>
+    <path d="M0 38 h56 v10 H0z" fill="url(#e2glass)" stroke="#7fb0b6" stroke-opacity=".25"/>
+    <rect x="1" y="26" width="10" height="12" fill="#8fc0a8" opacity=".5"/>
+    <rect x="45" y="18" width="10" height="20" fill="#8fc0a8" opacity=".6"/>
+    <path d="M38 22 v22" stroke="#cfe6e3" stroke-dasharray="2 2" stroke-opacity=".4"/>
+  </g>
+  <g transform="translate(212 118)">
+    <path d="M12 0 v14" stroke="#9fc4c8" stroke-width="4" opacity=".6"/>
+    <path d="M4 14 h16 l8 22 c2 6 -2 12 -8 12 h-16 c-6 0 -10 -6 -8 -12 z" fill="url(#e2glass)" stroke="#7fb0b6" stroke-opacity=".4"/>
+    <path d="M6 32 h20 l3 8 c1 4 -1 7 -5 7 H8 c-4 0 -6 -3 -5 -7 z" fill="#6f9a5a" opacity=".35"/>
+    <rect x="12" y="30" width="7" height="16" rx="3" fill="#d9b98a" opacity=".8"/>
+  </g>
+  <g transform="translate(354 120)">
+    <rect x="0" y="0" width="34" height="40" rx="2" fill="#d9cbb4" opacity=".9" transform="rotate(-5)"/>
+    <path d="M5 8 h22 M5 15 h18 M5 22 h22 M5 29 h14" stroke="#8d7d64" stroke-width="1" opacity=".7" transform="rotate(-5)"/>
+  </g>
+  <g stroke="#4d5f69" stroke-width=".7" opacity=".35"><path d="M0 178 H400 M0 194 H400 M0 210 H400"/></g>
+</svg>`;
+}
+function artDebate() {
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="d2bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241d15"/><stop offset="60%" stop-color="#171310"/><stop offset="1" stop-color="#0d0b09"/></linearGradient>
+    <radialGradient id="d2spot" cx="50%" cy="40%" r="55%"><stop offset="0" stop-color="#ffd79a" stop-opacity=".55"/><stop offset="60%" stop-color="#d99a4a" stop-opacity=".12"/><stop offset="1" stop-color="#d99a4a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="d2lamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffdcae" stop-opacity=".9"/><stop offset="1" stop-color="#ffdcae" stop-opacity="0"/></radialGradient>
+    <linearGradient id="d2win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3342"/><stop offset="1" stop-color="#14222c"/></linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#d2bg)"/>
+  <g opacity=".7">
+    <rect x="270" y="16" width="108" height="112" rx="54" fill="url(#d2win)" stroke="#3a3a32" stroke-width="2"/>
+    <path d="M324 16 V128 M270 72 H378" stroke="#3a3a32" stroke-width="2"/>
+    <circle cx="352" cy="44" r="9" fill="#cfe1de" opacity=".4"/>
+  </g>
+  <g opacity=".6" stroke="#4a3a28" stroke-width="1">
+    <path d="M24 30 V150 M58 30 V150 M92 30 V150"/>
+  </g>
+  <g>
+    <path d="M150 0 L250 0 L300 150 L100 150 Z" fill="url(#d2spot)" opacity=".55"/>
+    <path d="M150 0 L250 0 L300 150 L100 150 Z" fill="url(#d2spot)" opacity=".3"/>
+  </g>
+  <g opacity=".9">
+    <path d="M120 150 h90 v10 h-90z" fill="#3a2a1c"/>
+    <path d="M128 160 h74 v46 h-74z" fill="#241a12"/>
+    <path d="M132 166 h66 v4 h-66z" fill="#4a3524"/>
+    <path d="M166 128 v22" stroke="#6a533a" stroke-width="2"/>
+    <ellipse cx="166" cy="126" rx="7" ry="10" fill="#5a4630" transform="rotate(18 166 126)"/>
+    <circle cx="158" cy="112" r="15" fill="#1c1610"/>
+    <path d="M143 150 c0 -18 7 -28 15 -28 s15 10 15 28z" fill="#1c1610"/>
+  </g>
+  <g fill="#15110d">
+    <ellipse cx="40" cy="214" rx="30" ry="22"/><ellipse cx="96" cy="220" rx="34" ry="24"/>
+    <ellipse cx="152" cy="226" rx="34" ry="24"/><ellipse cx="212" cy="228" rx="36" ry="26"/>
+    <ellipse cx="276" cy="226" rx="36" ry="26"/><ellipse cx="340" cy="220" rx="34" ry="24"/>
+  </g>
+  <g fill="#0f0c09">
+    <circle cx="40" cy="186" r="15"/><circle cx="96" cy="192" r="16"/><circle cx="152" cy="198" r="16"/>
+    <circle cx="212" cy="200" r="17"/><circle cx="276" cy="198" r="16"/><circle cx="340" cy="192" r="16"/>
+  </g>
+  <g fill="url(#d2lamp)">
+    <ellipse cx="64" cy="54" rx="26" ry="26" opacity=".5"/><ellipse cx="200" cy="40" rx="30" ry="30" opacity=".35"/>
+  </g>
+  <g fill="#ffe2b0" opacity=".7"><circle cx="64" cy="50" r="2.2"/><circle cx="200" cy="36" r="2.2"/></g>
+  <g opacity=".35" fill="#f0c98a"><circle cx="330" cy="150" r="1.2"/><circle cx="300" cy="60" r="1"/><circle cx="120" cy="60" r="1"/></g>
+</svg>`;
+}
+function artFactory() {
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="f2bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a33"/><stop offset="60%" stop-color="#111b22"/><stop offset="1" stop-color="#0a1015"/></linearGradient>
+    <linearGradient id="f2win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7b47a"/><stop offset="1" stop-color="#8a6a44"/></linearGradient>
+    <linearGradient id="f2metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6d78"/><stop offset="1" stop-color="#39454e"/></linearGradient>
+    <radialGradient id="f2glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd08a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#f2bg)"/>
+  <g opacity=".55">
+    <rect x="26" y="18" width="82" height="96" fill="url(#f2win)" opacity=".45"/>
+    <rect x="118" y="18" width="82" height="96" fill="url(#f2win)" opacity=".3"/>
+    <path d="M26 18 H108 V114 H26z M118 18 H200 V114 H118z" fill="none" stroke="#3c4a54" stroke-width="2"/>
+    <path d="M67 18 V114 M159 18 V114 M26 66 H108 M118 66 H200" stroke="#3c4a54" stroke-width="1.6"/>
+  </g>
+  <g transform="translate(210 78)">
+    <rect x="0" y="0" width="160" height="72" rx="4" fill="url(#f2metal)" opacity=".9"/>
+    <rect x="8" y="10" width="64" height="24" rx="2" fill="#0f171c"/>
+    <path d="M12 26 L24 20 L36 24 L48 14 L60 18 L68 12" stroke="#7fd6c0" stroke-width="1.4" fill="none"/>
+    <circle cx="22" cy="52" r="4" fill="#d98324"/><circle cx="38" cy="52" r="4" fill="#3f948a"/><circle cx="54" cy="52" r="4" fill="#3c4a54"/>
+    <rect x="86" y="10" width="64" height="52" rx="3" fill="#1a252d" stroke="#46545e"/>
+    <circle cx="118" cy="36" r="15" fill="none" stroke="#e2b06a" stroke-width="1.4"/>
+    <path d="M118 36 L126 27" stroke="#e2b06a" stroke-width="1.4"/>
+  </g>
+  <g>
+    <path d="M0 152 H400 V220 H0Z" fill="#131c22"/>
+    <path d="M0 152 H400" stroke="#3a4952" stroke-width="2"/>
+  </g>
+  <g transform="translate(30 96)">
+    <path d="M0 56 h70 l16 -18 h-24 l-12 12 H0z" fill="url(#f2metal)"/>
+    <rect x="8" y="34" width="34" height="24" rx="3" fill="#45535d"/>
+    <path d="M62 38 h20 v10 h-20z" fill="#5a6a75"/>
+    <ellipse cx="34" cy="62" rx="42" ry="10" fill="url(#f2glow)" opacity=".6"/>
+  </g>
+  <g>
+    <g transform="translate(214 126)"><circle r="16" fill="url(#f2metal)"/><circle r="5" fill="#1a232a"/></g>
+    <g transform="translate(258 120)"><circle r="13" fill="url(#f2metal)"/><circle r="4" fill="#1a232a"/></g>
+    <g transform="translate(300 128)"><circle r="14" fill="url(#f2metal)"/><circle r="4.5" fill="#1a232a"/></g>
+  </g>
+  <g stroke="#e2b06a" stroke-width="1.4" fill="none" opacity=".8">
+    <path d="M120 128 C 160 128, 170 140, 198 140 S 238 124, 258 124 S 284 140, 306 140 S 334 126, 352 126"/>
+  </g>
+  <g transform="translate(320 150)">
+    <path d="M0 28 l22 -7 v30 l-22 7 z" fill="#7a5a3a"/>
+    <path d="M22 21 l16 5 v30 l-16 -5 z" fill="#9c7448"/>
+    <ellipse cx="19" cy="28" rx="6" ry="11" fill="#d9c39e" transform="rotate(-16 19 28)"/>
+  </g>
+  <g stroke="#3a4750" stroke-width=".7" opacity=".4"><path d="M0 184 H400 M0 200 H400 M0 216 H400"/></g>
+</svg>`;
+}
+function artOldMill() {
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="o2bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#392a1d"/><stop offset="55%" stop-color="#261c14"/><stop offset="1" stop-color="#150f0b"/></linearGradient>
+    <radialGradient id="o2win" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcb7d" stop-opacity=".85"/><stop offset="1" stop-color="#ffcb7d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="o2beam" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#ffc778" stop-opacity=".25"/><stop offset="1" stop-color="#ffc778" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#o2bg)"/>
+  <g opacity=".9">
+    <rect x="262" y="24" width="104" height="104" rx="2" fill="#4a3524" stroke="#6b4d32" stroke-width="2"/>
+    <rect x="269" y="31" width="90" height="90" fill="#f0b464"/>
+    <path d="M269 76 H359 M314 31 V121" stroke="#5a402b" stroke-width="3"/>
+    <path d="M269 121 L359 31" stroke="#5a402b" stroke-width="1.2" opacity=".5"/>
+  </g>
+  <ellipse cx="314" cy="78" rx="86" ry="72" fill="url(#o2win)" opacity=".18"/>
+  <path d="M262 128 L366 128 L400 220 L210 220 Z" fill="url(#o2beam)"/>
+  <g opacity=".95">
+    <rect x="26" y="66" width="146" height="100" rx="2" fill="#221910"/>
+    <rect x="26" y="66" width="146" height="10" fill="#3c2b1e"/>
+    <path d="M36 76 V166 M160 76 V166" stroke="#3c2b1e" stroke-width="3"/>
+    <g stroke="#e7c398" stroke-width=".65" opacity=".65">
+      <path d="M44 88 V164 M54 88 V164 M64 88 V164 M74 88 V164 M84 88 V164 M94 88 V164 M104 88 V164 M114 88 V164 M124 88 V164 M134 88 V164 M144 88 V164 M154 88 V164"/>
+    </g>
+    <rect x="40" y="124" width="124" height="26" fill="#4a3524" opacity=".95"/>
+    <path d="M100 166 v34 M150 166 v34" stroke="#3c2b1e" stroke-width="3"/>
+  </g>
+  <g opacity=".9">
+    <circle cx="212" cy="152" r="16" fill="#5a402b"/><circle cx="212" cy="152" r="10" fill="#d8a86a"/>
+    <circle cx="246" cy="158" r="13" fill="#4c3423"/><circle cx="246" cy="158" r="8" fill="#bf8250"/>
+    <path d="M212 152 C 244 170, 246 122, 288 138" stroke="#e7c398" stroke-width="1.2" fill="none"/>
+  </g>
+  <g stroke="#8a6544" stroke-width=".55" opacity=".3"><path d="M0 184 H400 M0 198 H400 M0 212 H400"/></g>
+  <g opacity=".22" fill="#ffd9a0"><circle cx="300" cy="56" r="1.4"/><circle cx="332" cy="98" r="1.1"/><circle cx="286" cy="108" r="1"/></g>
+</svg>`;
+}
+/* ---------------- exhibits ---------------- */
+function filmSVG(stretched) {
+  if (!stretched) {
+    return '<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#070b0d"/>' +
+      '<circle cx="56" cy="56" r="3.4" fill="#e6f6f8" opacity=".7"/>' +
+      '<g fill="none" stroke="#bfe3e8"><circle cx="56" cy="56" r="13" opacity=".9"/><circle cx="56" cy="56" r="24" opacity=".65"/>' +
+      '<circle cx="56" cy="56" r="36" opacity=".48" stroke-dasharray="2 4"/><circle cx="56" cy="56" r="48" opacity=".26" stroke-dasharray="1 5"/></g></svg>';
+  }
+  return '<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#070b0d"/>' +
+    '<circle cx="56" cy="56" r="3.4" fill="#e6f6f8" opacity=".8"/>' +
+    '<g fill="none" stroke="#bfe3e8" stroke-linecap="round">' +
+    '<path d="M26 84 A40 40 0 0 1 26 28" opacity=".9" stroke-width="1.8"/>' +
+    '<path d="M86 84 A40 40 0 0 1 86 28" opacity=".9" stroke-width="1.8"/>' +
+    '<path d="M14 76 A50 50 0 0 1 14 36" opacity=".55"/>' +
+    '<path d="M98 76 A50 50 0 0 1 98 36" opacity=".55"/>' +
+    '<path d="M36 92 A52 52 0 0 1 36 20" opacity=".22" stroke-dasharray="2 5"/>' +
+    '<path d="M76 92 A52 52 0 0 1 76 20" opacity=".22" stroke-dasharray="2 5"/></g></svg>';
+}
+function visHydro(ran) {
+  return '<div class="exp-visual"><div class="tag">橡胶 · 苯溶液</div><div class="h2-label">H₂ / 催化剂<small>通氢</small></div>' +
+    '<div class="flask ' + (ran ? 'stretched' : '') + '"><div class="neck"></div><div class="body"><div class="liquid"></div><div class="strip"></div>' +
+    '<div class="bub" style="left:28%;bottom:12%"></div><div class="bub" style="left:52%;bottom:8%;animation-delay:.5s"></div>' +
+    '<div class="bub" style="left:68%;bottom:16%;animation-delay:1s"></div></div></div></div>';
+}
+function visVisc(ran) {
+  const heights = [24, 38, 62, 90];
+  return '<div class="exp-visual"><div class="tag">毛细管黏度计 · 25°C</div>' +
+    '<div style="display:flex;gap:20px;align-items:center">' +
+    '<div class="cap-tube"><div class="liq" style="height:' + (ran ? '56%' : '72%') + '"></div><div class="mark m1"></div><div class="mark m2"></div></div>' +
+    '<div class="flow-chart">' +
+      heights.map((h, i) => '<div class="fc-col"><i style="height:' + (ran ? h : 0) + '%"></i><span>' + ['0.1', '0.2', '0.4', '0.8'][i] + '%</span></div>').join('') +
+    '</div></div></div>';
+}
+function visOsm(ran) {
+  return '<div class="exp-visual"><div class="tag">渗透压计 · 半透膜</div>' +
+    '<div class="osmo ' + (ran ? 'ran' : '') + '"><div class="tube left"><div class="col"></div></div>' +
+    '<div class="tube right"><div class="col"></div></div><div class="link"></div><div class="membrane"></div>' +
+    '<div class="tagm">半透膜</div></div></div>';
+}
+function visXray() {
+  return '<div class="exp-visual"><div class="tag">X 射线底片 · 纤维</div>' +
+    '<div class="film-pair"><div class="film">' + filmSVG(false) + '<div class="cap">未拉伸</div></div>' +
+    '<div class="film">' + filmSVG(true) + '<div class="cap">拉伸后</div></div></div></div>';
+}
+
+const EX = {
+  hydro: {
+    no: '一', year: '1922', title: '氢化橡胶', kicker: '弗赖堡 · 施陶丁格与弗里奇',
+    intro: '你手里是一块天然橡胶。它不溶于水，拉长会回弹，分子里有很多双键。胶体派说：它是许多小分子靠双键之间的作用抱成的一团。你决定把双键氢化掉，看它散不散。',
+    hint: '如果“双键抱团”是对的，氢化之后它应该失去弹性、散成小分子。',
+    runLabel: '通入氢气',
+    runTime: 2600,
+    observation: '<p class="small"><b>结果：</b>氢化后的橡胶，仍然能拉长、回弹。它没有散成小分子，也没有变成硬塑料。</p>',
+    question: '这个结果最稳妥的结论是什么？',
+    options: [
+      { t: '它主要不是靠双键聚成的一团；但还不能单独证明长链。', ok: true, fb: '这是 1922 年施陶丁格与弗里奇的实验。它削弱了“双键聚集”这个具体解释，但对手仍可以说“也许还有别的作用力”。证据还得继续。' },
+      { t: '它已经证明了橡胶就是长链分子。', ok: false, fb: '方向对了，但一个实验堵不住所有反例。对手可以说“还有别的作用力”。' },
+      { t: '它说明双键和橡胶的弹性没有关系，所以双键理论是错的。', ok: false, fb: '前半句不算错：弹性确实不靠双键。但它没有回答“橡胶为什么还能保持橡胶的样子”，也就没有推进争论。' },
+      { t: '它说明氢化把橡胶变成了另一种材料。', ok: false, fb: '氢化改变了组成，却没有把它变成另一种可辨认的材料；它仍然是橡胶。这正是问题所在。' }
+    ],
+    note: 'hydrogen', note2: 'proposal'
+  },
+  visc: {
+    no: '二', year: '1926', title: '黏度', kicker: '弗赖堡 · 稀溶液',
+    intro: '把橡胶溶进苯里，配成很稀的溶液。胶体派说：黏，是因为小分子抱成的大颗粒；稀释以后颗粒会散开，黏度应该很快掉下去。你决定量一量。',
+    hint: '你测的是不同浓度溶液的流动时间。浓度越低，流动越快——但不是按他们预言的方式掉。',
+    runLabel: '测量流动时间',
+    runTime: 3200,
+    observation: '<p class="small"><b>结果：</b>浓度降到 1/8，流动时间仍远高于纯溶剂；把比黏度对浓度作图，外推到零，得到的不是一个趋近于零的点，而是一个有限的值。</p>',
+    question: '这更像哪一种解释？',
+    options: [
+      { t: '溶液里的粒子本身就是大分子，稀释拆不开它。', ok: true, fb: '施陶丁格后来把这条规律写成：比黏度 / 浓度 ∝ 分子量。它成了工厂里最便宜、最常用的分子量测量方法，一直用到今天。' },
+      { t: '粒子会随稀释慢慢散开，只是这个过程比预想的慢。', ok: false, fb: '如果会散，外推到零浓度时黏度应趋近于零；实测留下一个有限的截距——这正是不该散的东西的痕迹。' },
+      { t: '黏度主要来自溶剂，和溶质没有关系。', ok: false, fb: '纯溶剂的流动时间远低于溶液；黏度主要来自溶质，不是溶剂。' },
+      { t: '浓度越低，单个分子就越大。', ok: false, fb: '稀释不改变单个分子的链长，只改变单位体积里的分子数。' }
+    ],
+    note: 'viscosity'
+  },
+  osm: {
+    no: '三', year: '1926', title: '渗透压', kicker: '弗赖堡 · 半透膜',
+    intro: '半透膜只让溶剂过、不让溶质过。溶液一侧的液面会升高；升高的高度只取决于“有多少个粒子”，与粒子多大无关。你用它来数粒子。',
+    hint: '按小分子（分子量几百）计算，1 升溶液里应有约 6×10²⁰ 个粒子。',
+    runLabel: '测渗透压',
+    runTime: 3200,
+    observation: '<p class="small"><b>结果：</b>渗透压给出的粒子数只有约 6×10¹⁷。少了整整一千倍。液柱的高度不会撒谎——除非膜漏了。</p>',
+    question: '少了一千倍，最直接的解释是？',
+    options: [
+      { t: '每个粒子其实是一个分子量十万量级的大分子。', ok: true, fb: '渗透压只数粒子，不数大小。这是当时最直接的支持之一。更晚的超离心机（斯维德伯格，1925）给出了更直接的分子量测量。' },
+      { t: '半透膜可能有微小渗漏，粒子数被低估了一千倍。', ok: false, fb: '这是一个好怀疑。你做对照：已知分子量的蔗糖溶液读数正常，膜没有漏。读数不能被“漏了”解释。' },
+      { t: '溶剂不纯，把渗透压的读数拉低了。', ok: false, fb: '空白溶剂的读数正常；渗透压来自溶质粒子，不是溶剂里的杂质。' },
+      { t: '大分子太大，不会产生渗透压。', ok: false, fb: '任何溶质粒子都会产生渗透压；它取决于粒子数，而不是每个粒子的大小。' }
+    ],
+    note: 'centrifuge'
+  },
+  xray: {
+    no: '四', year: '1926', title: 'X 射线', kicker: '弗赖堡 · 纤维与底片',
+    intro: '把一束 X 射线打在一根纤维上。如果里面的链有规则排列，会出现衍射图样：未拉伸时是圆环，拉伸后会怎样？',
+    hint: '你手上有两片底片：一片取自未拉伸的样品，一片取自被拉长后的样品。',
+    runLabel: '拍摄两片底片',
+    runTime: 3000,
+    observation: '<p class="small"><b>结果：</b>未拉伸：同心圆环。拉伸后：弧状斑点沿着拉伸方向集中。图样变了，说明排列变了。</p>',
+    question: '它证明了什么？',
+    options: [
+      { t: '链沿拉伸方向排列，材料里有有序区域。', ok: true, fb: '迈耶与马克在 1928–1929 年据此建立纤维素和橡胶的链模型。但 X 射线只证明排列与取向，不能单独证明“共价长链”。证据是一块一块拼起来的。' },
+      { t: '分子被拉短了，所以衍射图样变了。', ok: false, fb: '拉伸让链取向，不等于把链剪短。图样变化对应的是排列，不是长度。' },
+      { t: '它已经证明了共价长链。', ok: false, fb: '这一步跨得太远。X 射线能看见周期排列，但“这些链是不是一个共价分子”还得靠化学与溶液的证据。' },
+      { t: '拉伸让样品升温，图样是热运动造成的。', ok: false, fb: '衍射图样来自有序排列，不是热运动；温度升高反而会让图样变模糊。' }
+    ],
+    note: 'xray'
+  }
+};
+const EX_ORDER = ['hydro', 'visc', 'osm', 'xray'];
+
+/* ---------------- evidence scene ---------------- */
+function evidenceHTML() {
+  const art = '<div class="scene-art">' + artEvidence() +
+    '<div class="caption"><div class="t">证据台</div><div class="s">弗赖堡 · 1922–1926</div></div></div>';
+  const cards = EX_ORDER.map(k => {
+    const ex = EX[k], done = !!S.exhibits[k];
+    return '<button class="ex ' + (done ? 'done' : '') + '" data-ex="' + k + '">' +
+      '<div class="no">证据 ' + ex.no + ' · ' + ex.year + '</div>' +
+      '<h4>' + ex.title + '</h4>' +
+      '<p>' + ex.hint + '</p>' +
+      '<div class="st">' + (done ? '<span class="tick">✓</span>已收录' : '待做实验') + '</div></button>';
+  }).join('');
+  const n = evidenceCount();
+  return art +
+    '<div class="card"><div class="eyebrow">1922–1926 · 弗赖堡</div>' +
+    '<h3>四条证据，一个被告</h3>' +
+    '<p>“他们说，大分子不存在。说那是小分子抱成的一团。”施陶丁格把四件事交给你：氢化、黏度、渗透压、X 射线。每一件都只回答一个问题——但合起来，也许能说明点什么。</p>' +
+    '<p class="small muted">别指望一个实验结束争论。你要的是让反对方无论往哪边让，都退无可退。</p></div>' +
+    '<div class="case-meter"><span>案卷</span><span class="dots">' +
+      [0, 1, 2, 3].map(i => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') +
+    '</span><span>' + n + ' / 4</span></div>' +
+    '<div class="ex-grid">' + cards + '</div>' +
+    '<button class="btn ' + (n === 4 ? 'amber' : 'primary') + ' wide" id="btnToDebate" ' + (n === 4 ? '' : 'disabled') + '>带着案卷去杜塞尔多夫 · 1926</button>' +
+    '<p class="art-note">读到“氢化后它还是橡胶”时，你会不会也有一瞬间觉得：也许胶体派说的也有道理？</p>';
+}
+function mountEvidence() {
+  $$('.ex').forEach(b => b.addEventListener('click', () => {
+    AudioKit.click();
+    const id = b.dataset.ex;
+    if (S.exhibits[id]) openExhibitSummary(id);
+    else openExhibit(id);
+  }));
+  const td = $('#btnToDebate');
+  if (td) td.addEventListener('click', goDebate);
+}
+function openExhibitSummary(id) {
+  const ex = EX[id];
+  openSheet({
+    title: '证据 ' + ex.no + ' · ' + ex.title, kicker: ex.year + ' · 已收录',
+    body: (id === 'hydro' ? visHydro(true) : id === 'visc' ? visVisc(true) : id === 'osm' ? visOsm(true) : visXray()) +
+      ex.observation + '<p class="small muted">' + ex.options.find(o => o.ok).fb + '</p>',
+    actions: [{ label: '收起', cls: 'ghost', onClick: closeSheet }]
+  });
+}
+function openExhibit(id) {
+  const ex = EX[id];
+  const body = '<p class="small">' + ex.intro + '</p>' +
+    (id === 'hydro' ? visHydro(false) : id === 'visc' ? visVisc(false) : id === 'osm' ? visOsm(false) : visXray()) +
+    '<p class="small muted">' + ex.hint + '</p>';
+  openSheet({
+    title: '证据 ' + ex.no + ' · ' + ex.title, kicker: ex.kicker,
+    body, actions: [{ label: ex.runLabel, cls: 'amber', onClick: () => runExhibit(id) }]
+  });
+}
+let runTimers = [];
+function clearRunTimers() {
+  runTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  runTimers = [];
+}
+function setRunStatus(text) {
+  const el = document.getElementById('runStatus');
+  if (el) el.textContent = text;
+}
+function runVisual(id) {
+  if (id === 'hydro') {
+    return '<div class="exp-visual run-visual"><div class="tag">橡胶 · 苯溶液</div>' +
+      '<div class="h2-label">H₂ / 催化剂<small>通氢中</small></div>' +
+      '<div class="flask" id="runFlask"><div class="neck"></div><div class="body"><div class="liquid"></div><div class="strip"></div>' +
+      '<div class="bub" style="left:26%;bottom:8%"></div><div class="bub" style="left:46%;bottom:5%;animation-delay:.45s"></div>' +
+      '<div class="bub" style="left:68%;bottom:11%;animation-delay:.85s"></div><div class="bub" style="left:36%;bottom:3%;animation-delay:1.2s"></div>' +
+      '</div></div><div class="run-badge" id="runBadge">氢化完成 · 仍能回弹</div></div>';
+  }
+  if (id === 'visc') {
+    const heights = [24, 38, 62, 90];
+    return '<div class="exp-visual run-visual"><div class="tag">毛细管黏度计 · 25°C</div>' +
+      '<div class="stopwatch right top"><span id="stopTime">0.00</span><small>流动时间 / s</small></div>' +
+      '<div style="display:flex;gap:20px;align-items:center">' +
+      '<div class="cap-tube"><div class="liq" id="runLiq" style="height:72%"></div><div class="mark m1"></div><div class="mark m2"></div></div>' +
+      '<div class="flow-chart" id="runChart">' +
+      heights.map((h, i) => '<div class="fc-col"><i id="bar' + i + '" style="height:0"></i><span>' + ['0.1', '0.2', '0.4', '0.8'][i] + '%</span></div>').join('') +
+      '</div></div></div>';
+  }
+  if (id === 'osm') {
+    return '<div class="exp-visual run-visual"><div class="tag">渗透压计 · 半透膜</div>' +
+      '<div class="osmo" id="runOsmo"><div class="tube left"><div class="col"></div></div>' +
+      '<div class="tube right"><div class="col"></div></div><div class="link"></div><div class="membrane"></div>' +
+      '<div class="tagm">半透膜</div></div>' +
+      '<div class="stopwatch right"><span id="osmReading">0.000</span><small>渗透压 / atm</small></div></div>';
+  }
+  return '<div class="exp-visual run-visual"><div class="tag">X 射线底片 · 曝光</div>' +
+    '<div class="film-pair">' +
+    '<div class="film" id="film1"><div class="scanline"></div>' + filmSVG(false) + '<div class="cap">未拉伸</div></div>' +
+    '<div class="film" id="film2"><div class="scanline"></div>' + filmSVG(true) + '<div class="cap">拉伸后</div></div>' +
+    '</div></div>';
+}
+function startRunAnimation(id, ms) {
+  const later = (at, fn) => runTimers.push(setTimeout(fn, at));
+  const steps = {
+    hydro: [[0, '通入氢气，双键被加氢…'], [0.36, '催化剂床温度稳定'], [0.62, '取出样品，测试回弹'], [0.88, '记录结果']],
+    visc: [[0, '计时开始：溶液流过毛细管'], [0.28, '记录第一组流动时间'], [0.55, '换下一个浓度'], [0.82, '作图：比黏度 vs 浓度']],
+    osm: [[0, '注入溶液，等待渗透平衡'], [0.3, '液柱在上升'], [0.68, '读数接近稳定'], [0.9, '记录渗透压']],
+    xray: [[0, '样品放进 X 射线束'], [0.3, '曝光中'], [0.55, '显影：未拉伸样品'], [0.82, '显影：拉伸样品']]
+  };
+  (steps[id] || []).forEach(([p, text]) => {
+    if (p === 0) setRunStatus(text);
+    else later(ms * p, () => setRunStatus(text));
+  });
+  const started = performance.now();
+  const pct = setInterval(() => {
+    const el = document.getElementById('runPct');
+    if (!el) { clearInterval(pct); return; }
+    el.textContent = Math.min(100, Math.round((performance.now() - started) / ms * 100)) + '%';
+  }, 90);
+  runTimers.push(pct);
+  if (id === 'hydro') {
+    later(ms * 0.55, () => { const f = document.getElementById('runFlask'); if (f) f.classList.add('stretch'); });
+    later(ms * 0.8, () => { const b = document.getElementById('runBadge'); if (b) b.classList.add('on'); });
+  } else if (id === 'visc') {
+    later(120, () => { const l = document.getElementById('runLiq'); if (l) l.style.height = '44%'; });
+    [[0.24, 0], [0.44, 1], [0.63, 2], [0.8, 3]].forEach(([p, i]) => {
+      later(ms * p, () => { const b = document.getElementById('bar' + i); if (b) b.style.height = [24, 38, 62, 90][i] + '%'; });
+    });
+    const t0 = performance.now();
+    const sw = setInterval(() => {
+      const el = document.getElementById('stopTime');
+      if (!el) { clearInterval(sw); return; }
+      el.textContent = ((performance.now() - t0) / 1000).toFixed(2);
+    }, 60);
+    runTimers.push(sw);
+  } else if (id === 'osm') {
+    later(220, () => { const o = document.getElementById('runOsmo'); if (o) o.classList.add('ran'); });
+    const t0 = performance.now();
+    const rd = setInterval(() => {
+      const el = document.getElementById('osmReading');
+      if (!el) { clearInterval(rd); return; }
+      const t = clamp((performance.now() - t0) / ms, 0, 1);
+      el.textContent = (0.042 * t * t).toFixed(3);
+    }, 80);
+    runTimers.push(rd);
+  } else if (id === 'xray') {
+    later(ms * 0.5, () => { const f = document.getElementById('film1'); if (f) f.classList.add('dev'); });
+    later(ms * 0.8, () => { const f = document.getElementById('film2'); if (f) f.classList.add('dev'); });
+  }
+}
+function runExhibit(id) {
+  const ex = EX[id];
+  clearRunTimers();
+  openSheet({
+    title: '证据 ' + ex.no + ' · ' + ex.title, kicker: '实验进行中', closable: false,
+    body: runVisual(id) +
+      '<div class="run-progress"><i id="runBar"></i></div>' +
+      '<div class="run-status"><span class="left"><span class="pulse-dot"></span><span id="runStatus">准备…</span></span><span id="runPct">0%</span></div>',
+    actions: []
+  });
+  const ms = ex.runTime || 2600;
+  setTimeout(() => {
+    const bar = document.getElementById('runBar');
+    if (bar) { bar.style.transition = 'width ' + ms + 'ms linear'; bar.style.width = '100%'; }
+  }, 60);
+  startRunAnimation(id, ms);
+  runTimers.push(setTimeout(() => { clearRunTimers(); observeExhibit(id); }, ms + 150));
+}
+function observeExhibit(id) {
+  clearRunTimers();
+  const ex = EX[id];
+  const visual = id === 'hydro' ? visHydro(true) : id === 'visc' ? visVisc(true) : id === 'osm' ? visOsm(true) : visXray();
+  const order = ensureOrder('ex-' + id, ex.options.length);
+  const body = visual + '<div class="card tight" style="margin-top:10px;background:#f4fbf7;border-color:rgba(37,107,99,.2)">' + ex.observation + '</div>' +
+    '<p class="small" style="margin-top:12px"><b>' + ex.question + '</b></p>' +
+    order.map((oi, pos) => '<button class="rebuttal" data-o="' + oi + '"><b>' + 'ABCD'[pos] + '</b>' + ex.options[oi].t + '</button>').join('');
+  const root = openSheet({
+    title: '证据 ' + ex.no + ' · ' + ex.title, kicker: '观察 · 解释', closable: true,
+    body, actions: []
+  });
+  $$('.rebuttal', root).forEach(b => b.addEventListener('click', () => {
+    AudioKit.click();
+    answerExhibit(id, +b.dataset.o);
+  }));
+}
+function answerExhibit(id, i) {
+  const ex = EX[id], o = ex.options[i];
+  const visual = id === 'hydro' ? visHydro(true) : id === 'visc' ? visVisc(true) : id === 'osm' ? visOsm(true) : visXray();
+  const firstTry = !S.tried[id];
+  S.tried[id] = true;
+  if (o.ok && firstTry) {
+    S.evidenceFirst = (S.evidenceFirst || 0) + 1;
+    if (S.evidenceFirst >= 4) grantAch('sharp_eye');
+    save();
+  }
+  if (o.ok) {
+    AudioKit.ok();
+    openSheet({
+      title: '证据 ' + ex.no + ' · ' + ex.title, kicker: '这份证据说明了什么', closable: true,
+      body: visual + '<div class="card tight" style="margin-top:10px;background:#f2faf6;border-color:rgba(37,107,99,.3)"><p class="small">' + o.fb + '</p></div>' +
+        '<p class="small muted">它会放进案卷。但它能回答的，和不能回答的，都写清楚。</p>',
+      actions: [{ label: '放进案卷', cls: 'primary', onClick: () => addExhibit(id) }]
+    });
+  } else {
+    AudioKit.fail();
+    openSheet({
+      title: '证据 ' + ex.no + ' · 再看一眼', kicker: '这个解释站不住', closable: true,
+      body: visual + '<div class="card tight" style="margin-top:10px;background:#fdf3f0;border-color:rgba(176,68,47,.25)"><p class="small">' + o.fb + '</p></div>',
+      actions: [{ label: '再看一次数据', cls: 'ghost', onClick: () => observeExhibit(id) }]
+    });
+  }
+}
+function addExhibit(id) {
+  S.exhibits[id] = true;
+  S.insights += 1;
+  const ex = EX[id];
+  if (ex.note) grantNote(ex.note);
+  if (ex.note2) grantNote(ex.note2);
+  grantAch('first_evidence');
+  if (evidenceCount() === 4) grantAch('four_evidence');
+  closeSheet(); save(); render(); updateHUD();
+  if (hasAllEvidence() && !S.flags.allEvidence) {
+    S.flags.allEvidence = true; save();
+    setTimeout(allEvidenceTalk, 420);
+  }
+}
+function allEvidenceTalk() {
+  say([
+    { who: '施陶丁格', role: '弗赖堡', text: '氢化之后它还是橡胶；稀释之后黏度还在；渗透压数出来的粒子少了一千倍；拉伸之后 X 射线里的环变成了弧。' },
+    { who: '施陶丁格', role: '弗赖堡', text: '四条证据，四个方向，都指向同一件事。可他们要的不是方向，是判决。' },
+    { who: '施陶丁格', role: '弗赖堡', text: '1926 年 9 月，杜塞尔多夫。你带着案卷去。记住：你不是去赢的，你是去把问题问得更清楚的。' }
+  ], () => {
+    toast('案卷齐了。可以去杜塞尔多夫。');
+    setTimeout(() => {
+      const b = $('#btnToDebate');
+      if (b) { const st = $('#stage'); const r1 = st.getBoundingClientRect(), r2 = b.getBoundingClientRect(); st.scrollTo({ top: st.scrollTop + (r2.top - r1.top) - st.clientHeight * 0.35, behavior: 'smooth' }); }
+    }, 420);
+  });
+}
+function goDebate() {
+  if (!hasAllEvidence()) return;
+  S.act = 2; S.loc = 'debate';
+  grantNote('dusseldorf');
+  save(); render();
+  setTimeout(() => say([
+    { who: '旁白', role: '1926 · 杜塞尔多夫', text: '德国自然科学家与医生协会年会。台下坐着最不愿意相信“大分子”的人。你带着四条证据，站上讲台。' },
+    { who: '施陶丁格', role: '弗赖堡', text: '他们不会因为你声音大就改变主意。用数据，用他们自己也承认的实验。' }
+  ]), 300);
+}
+/* ---------------- debate ---------------- */
+const OBJECTIONS = [
+  {
+    who: '一位有机化学教授', src: '综合当时的反对意见',
+    q: '分子量上万、又提不纯、又结晶不好的东西，凭什么算“一个分子”？那不过是胶体粒子。',
+    options: [
+      { t: '渗透压只数粒子。会散的聚集体，粒子数会随稀释变；实测没变。', good: true, fb: '你把问题从“它看起来像什么”拉回到“它有几个粒子”。这是渗透压证据最锋利的地方。' },
+      { t: '平均值不能证明它是一个分子；渗透压和黏度都只是平均量。', good: false, fb: '这句话点到了真实的局限：平均量确实不能单独证明。但对方问的是“为什么不能是聚集体”；你需要用粒子数随稀释不变来回答。' },
+      { t: '分子量是算出来的，不能当成真实存在的证据。', good: false, fb: '分子量不是猜的：渗透压、黏度、超离心都能独立给出数值。否认测量，不会让测量消失。' },
+      { t: '它能拉成膜、能回弹，所以一定是一个分子。', good: false, fb: '“能成膜、能回弹”是材料行为，不是分子身份。小分子聚集体也能成膜。' }
+    ]
+  },
+  {
+    who: '一位胶体化学家', src: '综合当时的反对意见',
+    q: '黏度大，是胶体粒子互相黏，不是长链。稀释以后自然会散。',
+    options: [
+      { t: '比黏度外推到零浓度还有截距；会散的聚集体不会留下它。', good: true, fb: '你没有否认胶体也会黏；你指出的是：它的黏度不该有那个有限的截距。这是“用对手的实验反驳对手”。' },
+      { t: '胶体粒子也会互相缠结，黏度随浓度上升并不奇怪。', good: false, fb: '这句话本身没错，但它只是重复了对方的解释，没有解释为什么外推到零浓度还有截距。' },
+      { t: '黏度这么大，只可能是长链，胶体做不到。', good: false, fb: '太满了。胶体当然会增黏；你要说的是“它不该有那个截距”，不是“胶体不可能黏”。' },
+      { t: '温度升高黏度下降，这证明它是长链。', good: false, fb: '温度会改变所有液体的黏度。这个观察太弱，证明不了链的存在。' }
+    ]
+  },
+  {
+    who: '一位晶体学家', src: '综合当时的反对意见',
+    q: 'X 射线只证明排列整齐，不证明共价长链。你们把“有序”当成了“分子”。',
+    options: [
+      { t: '同意，它只证明排列。但四组证据放在一起，聚集体解释越来越难。', good: true, concession: true, fb: '你让了一步，也把问题换成了“哪一种解释能同时容纳四组证据”。这是 1926 年能说的最扎实的话；真正的判决，还要等下一个十年合成高聚物出现。' },
+      { t: '晶胞在链方向上重复，说明单根分子很长，所以 X 射线已经证明了长链。', good: false, fb: '晶胞重复说明晶体里有周期，不说明单根链的长度；小分子晶体也有晶胞。' },
+      { t: 'X 射线能看见原子，当然能证明共价键。', good: false, fb: 'X 射线看到的是电子密度周期，不是键的本身。过度声称会让整份案卷失去信用。' },
+      { t: '排列整齐的物质一定是长链。', good: false, fb: '小分子晶体也排列整齐。这个推理跳过了关键的一步。' }
+    ]
+  },
+  {
+    who: '一位年轻的研究员', src: '会场后排',
+    q: '如果它真是一个分子，为什么每次测出来的分子量都不一样？一个纯物质应该只有一个分子量。',
+    options: [
+      { t: '链长有分布。聚合是统计过程；该问平均值和分布，不是一个数。', good: true, fb: '这是高分子科学后来最重要的一步：分子量不是唯一值，而是分布。弗洛里在 1940 年代把这件事变成了定量理论。' },
+      { t: '不同方法给出不同的平均值，同一种方法也会因为批次不同而变化，所以数字当然不一样。', good: false, fb: '你把现象重复了一遍：方法有别、批次有别。但对方问的是“为什么一个纯物质会有一族分子量”。答案在链长的统计分布。' },
+      { t: '因为样品里混了没反应完的单体。', good: false, fb: '提纯到极限，分布仍然存在。它不是杂质，而是聚合反应的统计本性。' },
+      { t: '所有物质的分子量都不是固定值。', good: false, fb: '小分子有确定的分子量；分布是聚合物的特征，不是所有物质都这样。' }
+    ]
+  }
+];
+
+function debateHTML() {
+  const art = '<div class="scene-art">' + artDebate() +
+    '<div class="caption"><div class="t">辩论厅</div><div class="s">杜塞尔多夫 · 1926</div></div></div>';
+  const d = S.debate;
+  const meter = '<div class="row between" style="margin:8px 2px 2px"><span class="small muted">说服力</span><span class="small"><b style="color:var(--amber-3)">' + d.score + '</b> / 4</span></div>' +
+    '<div class="meter">' + [0, 1, 2, 3].map(i => '<i class="' + (i < d.score ? 'on' : '') + '"></i>').join('') + '</div>';
+  if (d.idx >= OBJECTIONS.length) {
+    const perfect = d.score === 4;
+    return art +
+      '<div class="card"><div class="eyebrow">散会</div><h3>会场没有投票</h3>' +
+      '<p>' + (perfect
+        ? '四条质疑，你都接住了。有人点头，有人摇头，有人开始记笔记。但没有人在这一天宣布“大分子成立”。'
+        : '你尽力了。有人点头，有人摇头。没有人在这一天宣布“大分子成立”。') +
+      '</p><p class="small muted">施陶丁格后来回忆这场争论时说过大意如此的话：真正改变局面的不是一次辩论，而是越来越多的人开始用“长链”去解释他们自己的实验。</p>' +
+      '<div class="center"><span class="verdict-stamp">尚未定论</span></div></div>' +
+      '<div class="case-meter"><span>案卷</span><span class="dots">' + [0, 1, 2, 3].map(i => '<i class="on"></i>').join('') + '</span><span>4 / 4</span></div>' +
+      '<button class="btn amber wide" id="btnAfterDebate">1926 年之后 · 发生了什么</button>' +
+      '<p class="art-note">“说服力”不是历史投票。它只记录你在这四个回合里，能不能用证据说话。</p>';
+  }
+  const ob = OBJECTIONS[d.idx];
+  if (d.feedback) {
+    const f = d.feedback;
+    const cls = f.good ? 'good' : 'bad';
+    return art + meter +
+      '<div class="card"><div class="debate-round">第 ' + (d.idx + 1) + ' / 4 回合 · ' + ob.who + '</div>' +
+      '<div class="hall-quote"><div class="who">' + ob.who + ' · ' + ob.src + '</div><p>' + ob.q + '</p></div>' +
+      '<div class="rebuttal ' + cls + '" style="margin-top:6px"><b>' + (f.good ? '你的反驳 · 站住了' : '你的反驳 · 被顶了回来') + '</b>' + f.text + '</div>' +
+      '<p class="small muted">' + f.fb + '</p>' +
+      '<button class="btn ' + (f.good ? 'primary' : 'ghost') + ' wide" id="btnNextObjection">' + (d.idx === 3 ? '结束质询' : (f.good ? '下一位' : '下一位 · 这一回合不计分')) + '</button>' +
+      '</div>' +
+      '<p class="art-note">说服力只记一次。说出口的反驳，收不回来。</p>';
+  }
+  return art + meter +
+    '<div class="card"><div class="debate-round">第 ' + (d.idx + 1) + ' / 4 回合</div>' +
+    '<div class="hall-quote"><div class="who">' + ob.who + ' · ' + ob.src + '</div><p>' + ob.q + '</p></div>' +
+    '<p class="small muted" style="margin:8px 0">你打算怎么回应？</p>' +
+    ensureOrder('debate-' + d.idx, ob.options.length).map((oi, pos) => '<button class="rebuttal" data-d="' + oi + '"><b>' + 'ABCD'[pos] + '</b>' + ob.options[oi].t + '</button>').join('') +
+    '</div>' +
+    '<p class="art-note">提示：最强的反驳不一定是声音最大的那个。有的反驳会承认对手的一部分，然后把问题推进到新的地方。</p>';
+}
+function mountDebate() {
+  $$('.rebuttal[data-d]').forEach(b => b.addEventListener('click', () => {
+    AudioKit.click();
+    const i = +b.dataset.d;
+    const ob = OBJECTIONS[S.debate.idx];
+    const o = ob.options[i];
+    S.debate.feedback = { good: !!o.good, text: o.t, fb: o.fb };
+    if (o.good) { S.debate.score += 1; S.debate.answers.push(i); AudioKit.ok(); }
+    else { AudioKit.fail(); }
+    if (o.concession) grantAch('concession');
+    save(); render();
+  }));
+  const nx = $('#btnNextObjection');
+  if (nx) nx.addEventListener('click', () => {
+    AudioKit.click();
+    S.debate.idx += 1;
+    S.debate.feedback = null;
+    if (S.debate.idx >= OBJECTIONS.length) {
+      S.debate.done = true;
+      if (S.debate.score === 4) grantAch('full_debate');
+      grantNote('synthetic');
+    }
+    save(); render();
+  });
+  const ad = $('#btnAfterDebate');
+  if (ad) ad.addEventListener('click', afterDebate);
+}
+function afterDebate() {
+  closeSheet();
+  openSheet({
+    title: '1926 年之后', kicker: '争论没有结束，但对手换了',
+    body:
+      '<p class="small muted">真正的转折，不是某一场辩论，而是接下来十年里，人们开始能造出和天然高分子一样行为的东西。</p>' +
+      '<div class="note"><div class="year">1931</div><div><h4>氯丁橡胶</h4><p>杜邦用乙炔路线合成出第一种合成橡胶。它的结构是已知的，性能却像天然橡胶。</p></div></div>' +
+      '<div class="note"><div class="year">1935</div><div><h4>尼龙 66</h4><p>卡罗瑟斯团队用己二酸与己二胺缩聚，做出结构完全已知的聚酰胺。它给了 1926 年会场一个当时无法给出的答案：一个可以重复合成、结构已知的高聚物。</p></div></div>' +
+      '<div class="note"><div class="year">1938</div><div><h4>工业化</h4><p>尼龙进入量产：熔融纺丝、牵伸、卷绕。工厂开始用黏度测聚合度——一个 1920 年代还被人嘲笑的量，成了质控指标。</p></div></div>' +
+      '<p class="small">当你可以从小分子出发，做出一个和天然橡胶、天然丝一样行为的东西，“大分子”就不再只是一个解释，而是一个可以设计的东西。</p>' +
+      '<div class="hr"></div><p class="small muted">下一站：1940 年的工厂。去看这个概念到底改了哪几张图纸。</p>',
+    actions: [{ label: '去工厂', cls: 'amber', onClick: () => {
+      closeSheet();
+      S.act = 3; S.loc = 'factory'; S.factory.tab = '1925';
+      save(); render();
+      setTimeout(() => say([
+        { who: '旁白', role: '先回到 1925', text: '先看看没有这张纸的时候，车间是什么样子。' },
+        { who: '工段长', role: '袜厂', text: '那时候，我们只能挑丝。摸一摸，拉一拉，凭手感。' },
+        { who: '工段长', role: '袜厂', text: '翻到 1940 年，你会看到另一张纸：聚合度、牵伸倍数、结晶度。' }
+      ]), 300);
+    } }]
+  });
+}
+/* ---------------- factory & specification ---------------- */
+const ORDERS = [
+  {
+    id: 'socks', name: '一双耐穿的袜子', client: '秦记织袜厂', year: '1940',
+    desc: '夏天要到了。要结实、要贴脚、要染得上颜色；洗过不能走形。',
+    req: { strength: 62, stretch: 55, dye: 60, heat: 50 },
+    mode: { strength: 'min', stretch: 'min', dye: 'min', heat: 'min' },
+    note: '1940 年，尼龙丝袜开始售卖。它比蚕丝更耐穿，洗了不容易走形，也不怕蛀。对织袜厂来说，这是第一次：纤维的性能可以写在纸上，再交给化工厂去实现。'
+  },
+  {
+    id: 'tire', name: '轮胎帘子线', client: '橡胶厂', year: '1941',
+    desc: '轮胎里的那层线，要极结实、耐热；一拉就长，轮胎就会变形。',
+    req: { strength: 82, stretch: 45, heat: 78 },
+    mode: { strength: 'min', stretch: 'max', heat: 'min' },
+    note: '尼龙帘子线让轮胎更轻、更结实。战后，同样的丝进入绳索、降落伞、渔网和传送带。合成纤维不再只是“代替丝”，而是去做丝做不到的事。'
+  }
+];
+const PROP_NAME = { strength: '强度', stretch: '伸长', dye: '染色', heat: '耐热' };
+function specProps(sp) {
+  const dpf = Math.log10(sp.dp / 100) / Math.log10(20);
+  const strength = 18 + 24 * dpf + 28 * (sp.draw - 1) / 7 + 26 * sp.crystal / 100;
+  const stretch = 96 - 6.5 * sp.draw - 0.28 * sp.crystal + 8 * dpf;
+  const dye = 94 - 0.55 * sp.crystal - 2.2 * sp.draw + 3 * dpf;
+  const heat = 30 + 14 * dpf + 0.34 * sp.crystal + 2.2 * sp.draw;
+  return { strength: Math.round(strength), stretch: Math.round(stretch), dye: Math.round(dye), heat: Math.round(heat) };
+}
+function specPass(sp, order) {
+  const p = specProps(sp);
+  return Object.keys(order.req).every(k => order.mode[k] === 'max' ? p[k] <= order.req[k] : p[k] >= order.req[k]);
+}
+function factoryHTML() {
+  const tab = S.factory.tab;
+  const art = tab === '1925'
+    ? '<div class="scene-art">' + artOldMill() + '<div class="caption"><div class="t">秦记织袜厂</div><div class="s">1925 · 凭手感</div></div></div>'
+    : '<div class="scene-art">' + artFactory() + '<div class="caption"><div class="t">纤维厂</div></div></div>';
+  const tabs = '<div class="btn-group" style="margin-bottom:10px">' +
+    '<button class="btn small ' + (tab === '1925' ? 'primary' : 'ghost') + '" data-tab="1925">1925 · 凭手感</button>' +
+    '<button class="btn small ' + (tab === '1940' ? 'primary' : 'ghost') + '" data-tab="1940">1940 · 按规格</button>' +
+    '</div>';
+  if (tab === '1925') {
+    return art + tabs +
+      '<div class="card"><div class="eyebrow">1925 · 一家老织坊</div><h3>你能选的，只有材料</h3>' +
+      '<p>蚕丝、棉、羊毛、粘胶、醋酸纤维。每一种都有自己的脾气，但没有人能告诉你“链有多长”。</p>' +
+      '<div class="pill-row"><span class="chip">蚕丝</span><span class="chip">棉</span><span class="chip">羊毛</span><span class="chip">粘胶</span><span class="chip">醋酸纤维</span></div>' +
+      '<div class="hr"></div>' +
+      '<p class="small"><b>能调的：</b>张力、速度、温度、上浆。师傅用手指捻一捻，对着光看一看，就知道这批丝行不行。</p>' +
+      '<p class="small"><b>不能问的：</b>这批丝的聚合度是多少？链有多长？分子量分布宽不宽？结晶度多高？——这些问题还没有进入工厂。</p>' +
+      '</div>' +
+      '<div class="card tight"><p class="small muted">不是那时候的人不聪明。是他们手里的概念还不够用。下一张图纸，要等到 1940 年。</p></div>' +
+      '<button class="btn amber wide" id="btnTab1940">去看 1940 年的规格单</button>';
+  }
+  const order = ORDERS[S.factory.orderIdx];
+  if (!order) {
+    return art + tabs +
+      '<div class="card"><div class="eyebrow">两张订单</div><h3>规格单写完了</h3>' +
+      '<p>两张订单，两种纤维。同一套概念，不同的数值。这就是“设计分子”的样子。</p></div>' +
+      '<button class="btn amber wide" id="btnFinishCh2">回到 1953 年</button>';
+  }
+  const sp = S.factory.spec || (S.factory.spec = { dp: 600, draw: 3, crystal: 35 });
+  const p = specProps(sp);
+  const targets = Object.keys(order.req).map(k => {
+    const t = order.req[k], max = order.mode[k] === 'max';
+    const ok = max ? p[k] <= t : p[k] >= t;
+    return '<div class="spec-target ' + (ok ? 'ok' : 'bad') + '" data-k="' + k + '">' +
+      '<span>' + PROP_NAME[k] + '</span>' +
+      '<span class="bar"><i style="width:' + clamp(p[k], 0, 100) + '%"></i><b style="left:' + t + '%"></b></span>' +
+      '<span class="v">' + p[k] + '</span></div>';
+  }).join('');
+  return art + tabs +
+    '<div class="card tight" style="margin-bottom:10px"><div class="row between"><div><div class="eyebrow">订单 ' + (S.factory.orderIdx + 1) + ' / 2 · ' + order.year + '</div>' +
+    '<h3 style="margin:2px 0 2px">' + order.name + '</h3><div class="small muted">' + order.client + '</div></div><span class="chip amber">待设计</span></div>' +
+    '<p class="small" style="margin-top:8px">' + order.desc + '</p></div>' +
+    '<div class="spec-panel">' +
+      '<p class="order">纤维规格单 <small>' + order.name + '</small></p>' +
+      '<div class="spec-targets" id="specTargets">' + targets + '</div>' +
+      '<div class="hr" style="background:rgba(255,255,255,.08)"></div>' +
+      '<div class="spec-slider"><div class="lab"><span>聚合度 · 链有多长</span><b><span id="vDp">' + sp.dp + '</span></b></div>' +
+        '<input type="range" id="spDp" min="100" max="2000" step="50" value="' + sp.dp + '"><div class="hint">100–2000。链越长，强度与耐热越好，但越难纺。</div></div>' +
+      '<div class="spec-slider"><div class="lab"><span>牵伸 · 链排得多直</span><b>×<span id="vDraw">' + sp.draw.toFixed(1) + '</span></b></div>' +
+        '<input type="range" id="spDraw" min="1" max="8" step="0.5" value="' + sp.draw + '"><div class="hint">1–8。拉得越狠，强度越高，伸长越小。</div></div>' +
+      '<div class="spec-slider"><div class="lab"><span>结晶度 · 链排得多齐</span><b><span id="vCry">' + sp.crystal + '</span>%</b></div>' +
+        '<input type="range" id="spCry" min="0" max="100" step="5" value="' + sp.crystal + '"><div class="hint">越高越结实、越耐热，但染料越难进去。</div></div>' +
+      '<div class="spec-preview"><div class="icon">' + (order.id === 'socks' ? '袜' : '带') + '</div><div class="txt" id="specPreview">' + previewText(order, p) + '</div></div>' +
+      '<div id="specMsg" class="small" style="margin-top:8px;min-height:1.4em"></div>' +
+    '</div>' +
+    '<button class="btn teal wide" id="btnSubmitSpec">把这张规格单交给车间</button>' +
+    '<p class="art-note">规格单不是自由的。链长、取向、结晶会互相打架；你要找的是一个能同时满足订单的组合。</p>';
+}
+function previewText(order, p) {
+  if (order.id === 'socks') {
+    return '强度 ' + p.strength + ' · 伸长 ' + p.stretch + ' · 染色 ' + p.dye + '：' + (p.strength >= 62 && p.stretch >= 55 ? '像一双能穿的袜子' : '还不太像袜子');
+  }
+  return '强度 ' + p.strength + ' · 伸长 ' + p.stretch + ' · 耐热 ' + p.heat + '：' + (p.strength >= 82 && p.stretch <= 45 ? '像一根能拉轮胎的线' : '还不是帘子线');
+}
+function mountFactory() {
+  if (S.factory.tab === '1925' && !S.factory.oldSeen) {
+    S.factory.oldSeen = true;
+    setTimeout(() => grantAch('old_mill'), 500);
+    save();
+  }
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    AudioKit.click();
+    S.factory.tab = b.dataset.tab;
+    if (b.dataset.tab === '1925' && !S.factory.oldSeen) {
+      S.factory.oldSeen = true; grantAch('old_mill');
+    }
+    save(); render();
+  }));
+  const b1940 = $('#btnTab1940');
+  if (b1940) b1940.addEventListener('click', () => { S.factory.tab = '1940'; save(); render(); });
+  const finish = $('#btnFinishCh2');
+  if (finish) finish.addEventListener('click', () => showCh2Ending());
+  const dp = $('#spDp'), dr = $('#spDraw'), cr = $('#spCry');
+  if (dp && dr && cr) {
+    const sync = () => {
+      S.factory.spec.dp = +dp.value;
+      S.factory.spec.draw = +dr.value;
+      S.factory.spec.crystal = +cr.value;
+      $('#vDp').textContent = S.factory.spec.dp;
+      $('#vDraw').textContent = (+S.factory.spec.draw).toFixed(1);
+      $('#vCry').textContent = S.factory.spec.crystal;
+      const order = ORDERS[S.factory.orderIdx];
+      const p = specProps(S.factory.spec);
+      $$('#specTargets .spec-target').forEach(row => {
+        const k = row.dataset.k, t = order.req[k], max = order.mode[k] === 'max';
+        const ok = max ? p[k] <= t : p[k] >= t;
+        row.classList.toggle('ok', ok);
+        row.classList.toggle('bad', !ok);
+        row.querySelector('i').style.width = clamp(p[k], 0, 100) + '%';
+        row.querySelector('.v').textContent = p[k];
+      });
+      const pv = $('#specPreview');
+      if (pv) pv.textContent = previewText(order, p);
+      const msg = $('#specMsg');
+      if (msg) msg.textContent = '';
+    };
+    dp.addEventListener('input', sync);
+    dr.addEventListener('input', sync);
+    cr.addEventListener('input', sync);
+  }
+  const submit = $('#btnSubmitSpec');
+  if (submit) submit.addEventListener('click', submitSpec);
+}
+function submitSpec() {
+  const order = ORDERS[S.factory.orderIdx];
+  const sp = S.factory.spec;
+  const p = specProps(sp);
+  const fails = Object.keys(order.req).filter(k => order.mode[k] === 'max' ? p[k] > order.req[k] : p[k] < order.req[k]);
+  if (fails.length) {
+    AudioKit.fail();
+    const hints = {
+      strength: '强度不够：链更长、牵伸更大、结晶更高，都会让它更结实。',
+      stretch: order.mode.stretch === 'max' ? '伸得太长：把牵伸和结晶推上去，链排直了就不容易拉长。' : '太挺了：放低一点牵伸或结晶，让它留一点弹性。',
+      dye: '染不上色：结晶太高、牵伸太大，染料进不去。',
+      heat: '耐热不够：链更长、结晶更高，熔化前能撑得更久。'
+    };
+    const msg = $('#specMsg');
+    if (msg) msg.innerHTML = '<span style="color:#f0a184">' + fails.slice(0, 2).map(k => hints[k]).join('<br>') + '</span>';
+    $$('#specTargets .spec-target').forEach(row => {
+      if (fails.includes(row.dataset.k)) { row.style.animation = 'none'; row.offsetHeight; row.style.animation = 'shake .4s'; }
+    });
+    if (navigator.vibrate) navigator.vibrate(35);
+    return;
+  }
+  AudioKit.ok();
+  const nextOrder = S.factory.orderIdx + 1;
+  S.factory.specs.push({ id: order.id, sp: Object.assign({}, sp), p });
+  grantAch(order.id === 'socks' ? 'socks' : 'tire');
+  save();
+  openSheet({
+    title: '规格单通过', kicker: order.year + ' · ' + order.client,
+    body: '<div class="card tight" style="background:#f2faf6;border-color:rgba(37,107,99,.3)"><div class="eyebrow">规格</div>' +
+      '<div class="small" style="line-height:2">聚合度 <b>' + sp.dp + '</b> · 牵伸 <b>×' + (+sp.draw).toFixed(1) + '</b> · 结晶度 <b>' + sp.crystal + '%</b></div>' +
+      statsHTMLFromProps(p) + '</div>' +
+      '<p class="small" style="margin-top:10px">' + order.note + '</p>',
+    actions: [{ label: nextOrder < ORDERS.length ? '接下第二张订单' : '收工', cls: 'primary', onClick: () => {
+      closeSheet();
+      S.factory.orderIdx = nextOrder;
+      if (nextOrder >= ORDERS.length) { S.factory.done = true; save(); render(); }
+      else { save(); render(); }
+    } }]
+  });
+}
+function statsHTMLFromProps(p) {
+  const rows = [['强度', 'strength', 100], ['伸长', 'stretch', 100], ['染色', 'dye', 100], ['耐热', 'heat', 100]];
+  return '<div class="stats">' + rows.map(([n, k, max]) =>
+    '<div class="stat"><span>' + n + '</span><span class="bar"><i style="width:' + clamp(p[k], 0, 100) + '%"></i></span><span class="val">' + p[k] + '</span></div>').join('') + '</div>';
+}
+/* ---------------- ending & init ---------------- */
+const TIMELINE = [
+  { y: '1920', t: '大分子假说', d: '施陶丁格提出：橡胶、纤维素是共价长链。反对者众。', key: true },
+  { y: '1922', t: '氢化橡胶', d: '破坏双键后它还是橡胶，削弱“双键聚集”解释。' },
+  { y: '1925', t: '超离心机', d: '斯维德伯格用它直接测量蛋白质的分子量。' },
+  { y: '1926', t: '杜塞尔多夫论战', d: '公开交锋，没有投票，也没有定论。', key: true },
+  { y: '1927', t: '黏度定律', d: '比黏度与浓度之比近似正比于分子量，分子量变成可测的量。' },
+  { y: '1928', t: 'X 射线链模型', d: '迈耶与马克用衍射建立纤维素与橡胶的链模型。' },
+  { y: '1931', t: '氯丁橡胶', d: '第一种合成橡胶，结构已知，行为像天然橡胶。', key: true },
+  { y: '1935', t: '尼龙 66', d: '卡罗瑟斯团队用己二酸与己二胺缩聚，做出可纺的聚酰胺。', key: true },
+  { y: '1938', t: '尼龙工业化', d: '熔融纺丝、牵伸、卷绕；黏度进入工厂质控。' },
+  { y: '1940', t: '尼龙丝袜', d: '合成纤维第一次大规模进入普通人的衣柜。' },
+  { y: '1940s', t: '规格单', d: '聚合度、分布、取向、结晶度成为纤维厂的日常语言。' },
+  { y: '1953', t: '诺贝尔化学奖', d: '施陶丁格获诺贝尔奖；大分子早已是教科书常识。', key: true }
+];
+function showCh2Ending() {
+  if (S.ended) return;
+  S.factory.done = true;
+  S.act = 4;
+  S.elapsed = Date.now() - S.startedAt;
+  grantAch('finished');
+  grantNote('factory');
+  grantNote('nobel');
+  closeSheet();
+  render();
+  say([
+    { who: '旁白', role: '1953 · 斯德哥尔摩', text: '三十三年过去。当年在杜塞尔多夫被质疑的东西，成了诺贝尔奖台上的一个词。' },
+    { who: '施陶丁格', role: '', text: '他们现在不问“有没有大分子”了。他们问：链有多长？怎么排？能不能染？能不能拉？' },
+    { who: '旁白', role: '纺织业', text: '工厂里变的不是某一台机器。变的是墙上的那张纸：纤维第一次有了可以写下来的规格。' }
+  ], openEndingSheet);
+}
+function openEndingSheet() {
+  S.ended = true;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  const mins = Math.max(1, Math.round((S.elapsed || 0) / 60000));
+  const timeline = TIMELINE.map(it => '<div class="tl ' + (it.key ? 'key' : '') + '"><div class="y">' + it.y + '</div><b>' + it.t + '</b><p>' + it.d + '</p></div>').join('');
+  const body =
+    '<p class="quote" style="margin-bottom:6px">先有概念，才有规格。<small>一个概念真正被接受，是当它开始能造东西的时候。</small></p>' +
+    '<div class="hr"></div>' +
+    '<div class="card tight"><div class="eyebrow">没有宣判的那一天</div>' +
+    '<p class="small">“高分子”不是某一个瞬间被确定的。1920 年提出，1922–1930 年证据累积，1926 年公开论战但没有定论；1930 年代后期，结构已知的合成高聚物让大多数化学家转向；1940 年代它进入教科书与工厂；1953 年诺贝尔奖是公开的加冕。1920 年代，“Makromolekül”（大分子 / 高分子）这个词进入讨论；1930 年代它才逐渐成为常用词。如果一定要选一个转折点，我会选 1930 年代后期——不是因为某一次辩论赢了，而是因为“长链”开始能造出东西了。</p></div>' +
+    '<div class="hr"></div>' +
+    '<p class="subhead" style="margin-top:4px">一条时间线</p>' +
+    '<div class="timeline">' + timeline + '</div>' +
+    '<div class="hr"></div>' +
+    '<p class="subhead" style="margin-top:4px">纺织业的两张照片</p>' +
+    '<table class="cmp-table"><thead><tr><th></th><th>1920 前后</th><th>1940 以后</th></tr></thead><tbody>' +
+      '<tr><td>纤维</td><td>棉、毛、丝、粘胶、醋酸纤维</td><td>尼龙、涤纶、腈纶等合成纤维</td></tr>' +
+      '<tr><td>设计单位</td><td>材料：挑一种现成的</td><td>分子：链长、组成、取向、结晶</td></tr>' +
+      '<tr><td>质量判断</td><td>手感、经验、拉伸试验</td><td>黏度、聚合度、X 射线、拉伸曲线</td></tr>' +
+      '<tr><td>新品种</td><td>改性天然高分子</td><td>新单体 → 新聚合物 → 新纤维</td></tr>' +
+      '<tr><td>工厂</td><td>纺纱、织造</td><td>单体厂、聚合厂、纺丝厂、织造</td></tr>' +
+      '<tr><td>边界</td><td>丝做不到的，换材料</td><td>按用途定制：帘子线、降落伞、绳索</td></tr>' +
+    '</tbody></table>' +
+    '<p class="small muted">不是所有变化都来自“大分子”这一个概念：战争、石油化工、设备与市场同样在推。但概念改变了工厂能问的问题——也改变了能写进订单的东西。</p>' +
+    '<div class="hr"></div>' +
+    '<p class="small muted" style="margin-bottom:6px">本章：证据 ' + evidenceCount() + ' / 4 · 笔记 ' + S.notes.length + ' / ' + NOTE_ORDER.length + ' · 成就 ' + S.achievements.length + ' / ' + Object.keys(ACHIEVEMENTS).length + ' · 用时 ' + mins + ' 分钟</p>' +
+    '<p class="small muted" style="margin-bottom:6px">一次看对：证据 ' + (S.evidenceFirst || 0) + ' / 4 · 论战 ' + S.debate.score + ' / 4</p>' +
+    '<div class="row wrap" style="gap:6px">' + achievementsHTML() + '</div>' +
+    '<div class="hr"></div>' +
+    '<p class="small muted">人物与对话为戏剧化改写；实验、年份、论战与工业事件据史料。数值为游戏化简化。想回看第一章，可以从标题页的“回看第一章”进入。</p>';
+  openSheet({
+    title: '概念落地之后', kicker: '第二章 · 完',
+    body, closable: false,
+    actions: [
+      { label: '回看第一章', cls: 'ghost', onClick: () => { window.open('chapter1.html', '_blank'); } },
+      { label: '再走一遍', cls: 'amber', onClick: () => { closeSheet(); resetGame(); setTimeout(startNew, 120); } },
+      { label: '关于史实与虚构', cls: 'ghost', onClick: openAbout }
+    ]
+  });
+}
+
+/* ---------------- flow ---------------- */
+function sceneHTML() {
+  if (S.loc === 'evidence') return evidenceHTML();
+  if (S.loc === 'debate') return debateHTML();
+  if (S.loc === 'factory') return factoryHTML();
+  return '';
+}
+function mountScene() {
+  if (S.loc === 'evidence') mountEvidence();
+  else if (S.loc === 'debate') mountDebate();
+  else if (S.loc === 'factory') mountFactory();
+}
+function render() {
+  updateHUD();
+  $('#stage').innerHTML = sceneHTML();
+  $('#stage').scrollTop = 0;
+  mountScene();
+  save();
+}
+function startNew() {
+  S = freshState();
+  inGame = true;
+  $('#titleScreen').classList.add('hidden');
+  $('#gameScreen').classList.remove('hidden');
+  render();
+  setTimeout(() => say([
+    { who: '旁白', role: '1935 · 回望', text: '1935 年，尼龙 66 已经能做成丝。但在这之前十五年，化学界还在为一件更基本的事吵架。' },
+    { who: '旁白', role: '问题', text: '那些“分子量上万”的东西，到底是一个分子，还是许多小分子抱成的一团？' },
+    { who: '施陶丁格', role: '弗赖堡', text: '他们说，大分子不存在。' },
+    { who: '施陶丁格', role: '弗赖堡', text: '我不需要他们相信。我需要证据。四条。' }
+  ]), 420);
+}
+function continueGame() {
+  if (!loadSave()) { startNew(); return; }
+  inGame = true;
+  $('#titleScreen').classList.add('hidden');
+  $('#gameScreen').classList.remove('hidden');
+  render();
+}
+function init() {
+  refreshTitle();
+  $('#btnSoundTitle').addEventListener('click', () => {
+    AudioKit.set(!AudioKit.on);
+    $('#btnSoundTitle').textContent = '声音：' + (AudioKit.on ? '开' : '关');
+    AudioKit.click();
+  });
+  $('#btnStart').addEventListener('click', () => { AudioKit.click(); if (hasSave()) confirmRestart(); else startNew(); });
+  $('#btnContinue').addEventListener('click', () => { AudioKit.click(); continueGame(); });
+  $('#btnAbout').addEventListener('click', openAbout);
+  $('#btnNotes').addEventListener('click', () => { AudioKit.click(); openNotes(); });
+  $('#btnCase').addEventListener('click', () => { AudioKit.click(); openCase(); });
+  $('#btnMenu').addEventListener('click', () => { AudioKit.click(); openMenu(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('#modalRoot').classList.contains('open') && !sheetLocked) closeSheet();
+  });
+  window.addEventListener('pagehide', save);
+  window.addEventListener('beforeunload', save);
+}
+init();
+
+</script>
+</body>
+</html>

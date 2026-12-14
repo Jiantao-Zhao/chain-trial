@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#12161c">
+<title>一根丝的来路 · 万物如何成为可能</title>
+<style>
+:root{
+  --paper:#f6efe2; --paper-2:#fbf6ec; --paper-3:#eadfcc;
+  --ink:#20242b; --ink-2:#3a3f48; --muted:#776f64;
+  --line:rgba(32,36,43,.13); --line-2:rgba(32,36,43,.07);
+  --amber:#d98324; --amber-2:#f0b35c; --amber-3:#8a4c12;
+  --teal:#256b63; --teal-2:#3f948a; --red:#b0442f; --blue:#2a4a72;
+  --night:#12161c; --night-2:#1c232c;
+  --shadow:0 8px 26px rgba(70,48,18,.10);
+  --serif:ui-serif,"Noto Serif CJK SC","Songti SC","Source Han Serif SC",STSong,serif;
+  --sans:"Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0e1116;color:var(--ink);font-family:var(--sans);overscroll-behavior:none}
+body{overflow:hidden}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.hidden{display:none !important}
+.screen{position:fixed;inset:0;display:flex;justify-content:center}
+.screen-inner{position:relative;width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--paper)}
+
+/* ---------- title ---------- */
+#titleScreen{background:radial-gradient(120% 90% at 50% 8%,#2a3038 0%,#151a21 55%,#0e1116 100%);color:#f3ead9}
+#titleScreen .screen-inner{background:transparent;padding:calc(26px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));justify-content:flex-start;overflow-y:auto}
+.title-art{position:relative;flex:0 0 auto;height:44vh;min-height:170px;max-height:400px;margin:2px 0 0}
+.title-art svg{width:100%;height:100%;overflow:visible}
+.title-copy{padding-top:4px}
+.title-copy h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,10.6vw,50px);letter-spacing:.03em;margin:0 0 10px;line-height:1.12}
+.title-copy .kicker{font-size:11px;letter-spacing:.24em;color:#c6a87a;margin:0 0 12px}
+.title-copy .kicker span{display:inline-block;border:1px solid rgba(198,168,122,.45);padding:4px 8px;border-radius:4px}
+.title-copy p{margin:0;color:#cfc4b4;font-size:14px;line-height:1.8;max-width:34em}
+.title-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.title-actions .btn{justify-content:center;width:100%}
+.title-foot{margin-top:auto;padding-top:18px;display:flex;gap:14px;flex-wrap:wrap;color:#8f887c;font-size:11px}
+.title-foot button{color:#b9af9e;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.chapter-link{color:#b9af9e;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.chain-float{animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.drift{animation:drift 12s linear infinite}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+
+/* ---------- game shell ---------- */
+#gameScreen{background:#0e1116}
+#gameFrame{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;position:relative;background:var(--paper);box-shadow:0 0 60px rgba(0,0,0,.5)}
+#hud{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:rgba(246,239,226,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:6}
+.hud-title{min-width:0;flex:1}
+.hud-title .ch{display:block;font-family:var(--serif);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.hud-title .loc{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;margin-top:1px}
+.hud-btn{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(32,36,43,.05);border:1px solid transparent;transition:.15s}
+.hud-btn:active{transform:scale(.94);background:rgba(32,36,43,.1)}
+.hud-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hud-btn .badge{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:var(--amber);color:#fff;font-size:9px;line-height:16px;text-align:center;padding:0 4px;font-weight:700}
+#stageWrap{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#stage{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 14px calc(24px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+#stage.locked{overflow:hidden}
+
+/* ---------- progress ---------- */
+.progress{display:flex;align-items:center;gap:6px;flex:0 0 auto;padding:8px 14px 9px;background:rgba(246,239,226,.94);border-bottom:1px solid var(--line-2);font-size:10px;color:var(--muted)}
+.progress .p{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.progress .dot{width:7px;height:7px;border-radius:50%;background:#cfc2ae;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.progress .p.on .dot{background:var(--amber)}
+.progress .p.done .dot{background:var(--teal)}
+.progress .p.on{color:var(--ink);font-weight:600}
+.progress .bar{flex:1;height:1px;background:var(--line)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;letter-spacing:.01em;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);transition:transform .12s,background .2s,box-shadow .2s;text-align:center}
+.btn:active{transform:scale(.975)}
+.btn.primary{background:linear-gradient(180deg,#252a33,#1a1e25);color:#f7efdf;border-color:#0e1116;box-shadow:0 6px 16px rgba(20,20,20,.18)}
+.btn.amber{background:linear-gradient(180deg,#e39a3f,#cf7a1f);color:#2a1a08;border-color:#b96716;box-shadow:0 6px 16px rgba(180,110,30,.22)}
+.btn.teal{background:linear-gradient(180deg,#2e7d74,#1f625b);color:#f2fbf7;border-color:#17514b;box-shadow:0 6px 16px rgba(20,80,70,.18)}
+.btn.ghost{background:transparent}
+.btn.small{padding:8px 12px;font-size:12.5px;border-radius:10px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.38;pointer-events:none;box-shadow:none}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.btn-group .btn{flex:1 1 0;min-width:120px}
+.link{color:var(--teal);text-decoration:underline;text-underline-offset:3px;font-size:12.5px}
+
+/* ---------- scene art ---------- */
+.scene-art{position:relative;height:168px;border-radius:16px;overflow:hidden;margin-bottom:12px;background:#17202a;box-shadow:var(--shadow)}
+.scene-art svg{width:100%;height:100%;display:block}
+.scene-art .caption{position:absolute;left:12px;bottom:10px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.scene-art .caption .t{font-family:var(--serif);color:#f7efdf;font-size:17px;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.scene-art .caption .s{font-size:10px;color:rgba(247,239,223,.72);letter-spacing:.12em}
+.scene-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(8,10,14,.62));pointer-events:none}
+
+/* ---------- cards ---------- */
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(70,48,18,.05);margin-bottom:12px}
+.card.tight{padding:12px}
+.card.dark{background:#1b2129;border-color:#2b333d;color:#eee6d7;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.card h3{font-family:var(--serif);font-size:16.5px;margin:0 0 6px;font-weight:600;letter-spacing:.02em}
+.card p{margin:0 0 8px;font-size:13px;line-height:1.75;color:var(--ink-2)}
+.card p:last-child{margin-bottom:0}
+.card .eyebrow{font-size:10px;letter-spacing:.2em;color:var(--amber-3);text-transform:uppercase;margin-bottom:6px}
+.card.dark .eyebrow{color:var(--amber-2)}
+.card.dark p{color:#c9c2b4}
+.muted{color:var(--muted)}
+.small{font-size:12px;line-height:1.65}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.row{display:flex;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:rgba(32,36,43,.06);font-size:11px;color:var(--ink-2);white-space:nowrap}
+.chip.amber{background:rgba(217,131,36,.13);color:#8a4c12}
+.chip.teal{background:rgba(37,107,99,.12);color:#1d5b54}
+.chip.red{background:rgba(176,68,47,.11);color:#8f3424}
+.chip.night{background:rgba(255,255,255,.07);color:#d9cfbf}
+
+/* ---------- fiber choice ---------- */
+.fiber-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fiber{border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:left;background:linear-gradient(180deg,#fffbf3,#f4ecdd);position:relative;overflow:hidden;transition:.18s}
+.fiber:active{transform:scale(.98)}
+.fiber.chosen{border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,131,36,.14)}
+.fiber .fi{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.fiber h4{margin:3px 0 8px;font-family:var(--serif);font-size:19px;font-weight:600}
+.fiber p{font-size:11.5px;line-height:1.6;color:var(--ink-2);margin:0}
+.fiber .chain{margin-top:10px;font-size:10.5px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:8px}
+
+/* ---------- stats ---------- */
+.stats{display:grid;gap:8px;margin:10px 0 2px}
+.stat{display:grid;grid-template-columns:54px 1fr 52px;gap:8px;align-items:center;font-size:11.5px;color:var(--ink-2)}
+.stat .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.bar{position:relative;height:7px;border-radius:99px;background:#e7dbca;overflow:visible}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3f948a,#256b63);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar i.warn{background:linear-gradient(90deg,#e8ab5f,#d98324)}
+.bar i.bad{background:linear-gradient(90deg,#cf6a52,#b0442f)}
+.bar b{position:absolute;top:-3px;width:1.5px;height:13px;background:rgba(32,36,43,.45);border-radius:2px}
+.stats.night .bar{background:#2b333d}
+.stats.night .stat{color:#bdb4a6}
+.stats.night .stat .val{color:#f2e9d9}
+
+/* ---------- canvas bench ---------- */
+.bench{position:relative;border-radius:16px;overflow:hidden;background:#101820;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 10px 24px rgba(20,30,40,.2);margin-bottom:12px;touch-action:none}
+.bench canvas{display:block;width:100%;height:clamp(300px,47vh,390px);touch-action:none}
+.bench .hint{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-size:12px;color:#f0e5cf;background:rgba(12,18,24,.62);border:1px solid rgba(255,255,255,.1);padding:8px 12px;border-radius:12px;backdrop-filter:blur(6px);pointer-events:none;line-height:1.5;transition:.3s}
+.bench .hint.hide{opacity:0;transform:translateY(6px)}
+.bench .tag{position:absolute;top:10px;left:12px;font-size:10px;letter-spacing:.16em;color:rgba(240,230,210,.55)}
+.bench .readout{position:absolute;top:10px;right:12px;text-align:right;font-size:10px;color:rgba(240,230,210,.55);letter-spacing:.08em}
+.bench .readout b{display:block;font-size:16px;color:#f3c98a;letter-spacing:0;font-variant-numeric:tabular-nums}
+
+/* ---------- sample card ---------- */
+.sample{background:linear-gradient(180deg,#fffdf7,#f7efe0);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;overflow:hidden}
+.sample::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--amber-2),var(--amber))}
+.sample .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;padding-left:4px}
+.sample h4{margin:0;font-size:14px;font-family:var(--serif);font-weight:600}
+.sample .sub{font-size:10.5px;color:var(--muted);margin-top:2px;padding-left:4px}
+
+/* ---------- dialogue ---------- */
+#dialogLayer{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(10,12,16,0) 0%,rgba(10,12,16,0) 46%,rgba(10,12,16,.20) 68%,rgba(10,12,16,.46) 100%)}
+#dialogLayer .dlg{padding:12px 12px calc(14px + env(safe-area-inset-bottom));animation:slideUp .26s cubic-bezier(.2,.9,.2,1)}
+@keyframes slideUp{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
+.dlg-card{background:linear-gradient(180deg,#1f262f,#171c23);color:#f2e9d9;border-radius:16px;padding:14px 15px 12px;box-shadow:0 16px 40px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.07);position:relative;min-height:96px}
+.dlg-who{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dlg-face{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-family:var(--serif);font-size:13px;font-weight:700;color:#241a0c;background:linear-gradient(140deg,#f3c078,#d1862e)}
+.dlg-who .n{font-size:12px;letter-spacing:.08em;color:#e5c993}
+.dlg-who .r{font-size:10px;color:#8d8578}
+.dlg-text{font-size:14.5px;line-height:1.82;min-height:3.6em;letter-spacing:.01em}
+.dlg-text em{font-style:normal;color:#f0bd76}
+.dlg-next{position:absolute;right:12px;bottom:8px;font-size:10px;color:#8d8578;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ---------- modal ---------- */
+#modalRoot{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(8,10,14,.5);backdrop-filter:blur(3px)}
+#modalRoot.open{display:flex}
+.sheet{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .3s cubic-bezier(.2,.9,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.3);position:relative}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.sheet h2{font-family:var(--serif);font-size:21px;margin:0;font-weight:600;letter-spacing:.02em}
+.sheet .x{width:34px;height:34px;border-radius:50%;background:rgba(32,36,43,.06);display:grid;place-items:center;flex:0 0 auto}
+.sheet .x svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2}
+.sheet-body{font-size:13.5px;line-height:1.8;color:var(--ink-2)}
+.sheet-actions{display:flex;gap:8px;margin-top:14px}
+.sheet-actions .btn{flex:1}
+.grabber{width:38px;height:4px;border-radius:2px;background:rgba(32,36,43,.18);margin:0 auto 12px}
+
+/* ---------- toast ---------- */
+#toastRoot{position:fixed;left:0;right:0;top:calc(58px + env(safe-area-inset-top));z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:rgba(24,29,36,.94);color:#f3ead9;font-size:12.5px;padding:9px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:toastIn .25s ease,toastOut .3s ease 2.2s forwards;max-width:88%;text-align:center;border:1px solid rgba(255,255,255,.08)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-6px)}}
+
+/* ---------- timeline / notes ---------- */
+.note{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.note:last-child{border-bottom:0}
+.note .year{flex:0 0 46px;font-family:var(--serif);font-size:15px;color:var(--amber-3);font-weight:600;letter-spacing:.02em}
+.note h4{margin:0 0 4px;font-size:13.5px;font-weight:700}
+.note p{margin:0;font-size:12px;line-height:1.7;color:var(--muted)}
+.note.locked{opacity:.45}
+
+/* ---------- map ---------- */
+.map-wrap{background:#151b22;border-radius:16px;padding:6px;overflow:hidden}
+.map-wrap svg{width:100%;height:auto;display:block}
+.map-node{cursor:pointer}
+.map-node circle{transition:.25s}
+.map-node text{font-family:var(--sans);font-size:9.5px;fill:#cfc4b2;text-anchor:middle;paint-order:stroke;stroke:#151b22;stroke-width:3px;stroke-linejoin:round}
+.map-node.on text{fill:#f6e9d3}
+.map-edge{stroke:#3a444f;stroke-width:1.4;fill:none}
+.map-edge.lit{stroke:var(--amber-2);stroke-dasharray:5 4;animation:dash 2.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.map-legend{display:flex;gap:12px;font-size:10px;color:var(--muted);flex-wrap:wrap;margin-top:8px}
+
+/* ---------- misc ---------- */
+.quote{font-family:var(--serif);font-size:19px;line-height:1.8;letter-spacing:.04em;color:var(--ink);margin:0}
+.quote small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.06em;margin-top:8px}
+.art-note{font-size:10.5px;color:var(--muted);line-height:1.7;margin:8px 2px 0}
+.center{text-align:center}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s !important;transition-duration:.001s !important}}
+</style>
+</head>
+<body>
+<section id="titleScreen" class="screen">
+  <div class="screen-inner">
+    <div class="title-art">
+      <svg viewBox="0 0 400 300" aria-hidden="true">
+        <defs>
+          <radialGradient id="tglow" cx="50%" cy="42%" r="52%">
+            <stop offset="0%" stop-color="#f2b45c" stop-opacity=".5"/>
+            <stop offset="55%" stop-color="#d98324" stop-opacity=".12"/>
+            <stop offset="100%" stop-color="#d98324" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="tthread" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe1ac"/>
+            <stop offset="45%" stop-color="#f3c37c"/>
+            <stop offset="100%" stop-color="#a86a2a" stop-opacity=".35"/>
+          </linearGradient>
+          <linearGradient id="tcloth" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3a4a56"/>
+            <stop offset="100%" stop-color="#233039"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="200" cy="150" rx="190" ry="140" fill="url(#tglow)"/>
+        <g class="chain-float" opacity=".85">
+          <g stroke="#9d7b4c" stroke-width="1" fill="none" opacity=".7">
+            <path d="M40 84 L74 66 L108 84 L142 66"/>
+            <path d="M268 70 L300 54 L332 70 L362 54"/>
+          </g>
+          <g fill="#e8bb79">
+            <circle cx="40" cy="84" r="3.4"/><circle cx="74" cy="66" r="3.4"/><circle cx="108" cy="84" r="3.4"/><circle cx="142" cy="66" r="3.4"/>
+          </g>
+          <g fill="#b58a55">
+            <circle cx="268" cy="70" r="2.8"/><circle cx="300" cy="54" r="2.8"/><circle cx="332" cy="70" r="2.8"/><circle cx="362" cy="54" r="2.8"/>
+          </g>
+        </g>
+        <g opacity=".5" stroke="#46525e" stroke-width=".7">
+          <path d="M0 262 H400 M0 276 H400 M0 290 H400"/>
+        </g>
+        <path d="M200 40 C 192 92, 208 132, 198 186 C 193 214, 202 236, 200 252" fill="none" stroke="url(#tthread)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M200 40 C 192 92, 208 132, 198 186 C 193 214, 202 236, 200 252" fill="none" stroke="#ffe9c4" stroke-width=".7" stroke-linecap="round" opacity=".8"/>
+        <g fill="#f7d9a4">
+          <circle cx="197" cy="118" r="1.6"/><circle cx="203" cy="164" r="1.4"/><circle cx="194" cy="215" r="1.3"/>
+        </g>
+        <g transform="translate(200 24)">
+          <path d="M-13 -24 L13 -24 L6 2 C6 8 -6 8 -6 2 Z" fill="#2a3540" stroke="#7d6a4e" stroke-width="1"/>
+          <rect x="-14" y="-27" width="28" height="4" rx="2" fill="#8a7350"/>
+          <circle cx="0" cy="12" r="8" fill="#f5b562" opacity=".9"/>
+          <circle cx="0" cy="12" r="14" fill="#f5b562" opacity=".16"/>
+        </g>
+        <g transform="translate(232 214) rotate(-9)">
+          <rect x="0" y="0" width="118" height="74" rx="4" fill="url(#tcloth)" stroke="#4b5a66" stroke-width="1"/>
+          <g stroke="#5f7180" stroke-width=".8" opacity=".8">
+            <path d="M0 12 H118 M0 26 H118 M0 40 H118 M0 54 H118 M0 68 H118"/>
+            <path d="M12 0 V74 M30 0 V74 M48 0 V74 M66 0 V74 M84 0 V74 M102 0 V74"/>
+          </g>
+          <path d="M118 20 C 140 26, 146 52, 132 62" fill="none" stroke="#f3c37c" stroke-width="1.4" opacity=".8"/>
+          <rect x="0" y="0" width="118" height="74" rx="4" fill="none" stroke="#f6c882" stroke-width="1" opacity=".35"/>
+        </g>
+      </svg>
+    </div>
+    <div class="title-tag" style="text-align:right;font-family:var(--serif);font-size:12px;color:#9c8a6d;letter-spacing:.18em;margin:-6px 4px 14px">长链 · 沸水 · 一卷丝</div>
+    <div class="title-copy">
+      <p class="kicker"><span>万物如何成为可能</span> · 第一章</p>
+      <h1>一根丝的来路</h1>
+      <p>1930 年，一间织袜厂、一间研究室，和一个当时没人能回答的问题：<br>能不能不靠蚕、也不靠木头，从小分子出发，做出织机愿意用的丝？</p>
+      <div class="title-actions">
+        <button class="btn amber wide" id="btnStart">开始这一章</button>
+        <button class="btn ghost wide hidden" id="btnContinue">继续上次（<span id="saveInfo"></span>）</button>
+      </div>
+      <div class="title-foot">
+        <button id="btnAbout">关于史实与虚构</button>
+        <button id="btnSoundTitle">声音：开</button>
+        <a class="chapter-link" href="index.html" target="_blank" rel="noopener">第二章：一根链的审判</a>
+        <span style="color:#6b6458">约 20–30 分钟</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gameScreen" class="screen hidden">
+  <div id="gameFrame">
+    <header id="hud">
+      <div class="hud-title">
+        <span class="ch">一根丝的来路</span>
+        <span class="loc" id="hudLoc">织袜厂</span>
+      </div>
+      <button class="hud-btn" id="btnNotes" aria-label="研究笔记">
+        <svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/><path d="M9 8h6M9 11.5h4"/></svg>
+        <span class="badge hidden" id="notesBadge">0</span>
+      </button>
+      <button class="hud-btn" id="btnSamples" aria-label="样品架">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L5.6 17a2.4 2.4 0 0 0 2.1 3.5h8.6a2.4 2.4 0 0 0 2.1-3.5L14 9.2V3"/><path d="M7.4 14.5h9.2"/></svg>
+        <span class="badge hidden" id="samplesBadge">0</span>
+      </button>
+      <button class="hud-btn" id="btnMenu" aria-label="菜单">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+      </button>
+    </header>
+    <div class="progress" id="progress">
+      <div class="p on" data-p="weave"><span class="dot"></span>织袜厂</div><span class="bar"></span>
+      <div class="p" data-p="lab"><span class="dot"></span>研究室</div><span class="bar"></span>
+      <div class="p" data-p="pilot"><span class="dot"></span>中试车间</div>
+    </div>
+    <div id="stageWrap">
+      <main id="stage"></main>
+      <div id="dialogLayer" class="hidden"></div>
+    </div>
+  </div>
+</section>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<style>
+/* ---- compare ---- */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.cmp-side{background:linear-gradient(180deg,#1e252d,#171d24);border-radius:14px;padding:10px 8px 12px;color:#e9e0d0;text-align:center;border:1px solid rgba(255,255,255,.06)}
+.cmp-side .lab{font-size:10px;color:#a49a89;letter-spacing:.1em}
+.cmp-side .load{font-family:var(--serif);font-size:20px;color:#f3c98a;margin-top:6px;font-variant-numeric:tabular-nums}
+.cmp-side .thread{position:relative;height:96px;margin:10px auto 0;width:40px}
+.cmp-side .thread i{position:absolute;left:50%;top:0;bottom:24px;width:2px;margin-left:-1px;background:linear-gradient(#f3d7a6,#a97a40)}
+.cmp-side .thread.strong i{width:3px;margin-left:-1.5px;background:linear-gradient(#fff3d6,#e2ad63);box-shadow:0 0 8px rgba(240,190,120,.4)}
+.cmp-side .thread s{position:absolute;left:50%;bottom:26px;width:15px;height:14px;margin-left:-7.5px;border-radius:4px;background:#8894a0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);animation:drop .4s both}
+.cmp-side .thread s:after{content:"";position:absolute;left:50%;top:-24px;width:1px;height:24px;background:#5f6b77}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.cmp-side small{display:block;font-size:10px;color:#948b7c;margin-top:4px;line-height:1.5}
+.cmp-note{font-size:11.5px;color:var(--muted);line-height:1.7;text-align:left}
+
+/* ---- beaker ---- */
+.beaker{width:110px;height:140px;margin:12px auto 4px;border:2px solid #a9bcc7;border-top:0;border-radius:0 0 18px 18px;position:relative;overflow:hidden;background:rgba(60,110,130,.06)}
+.beaker .water{position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(180deg,rgba(125,190,205,.45),rgba(50,110,135,.65));border-radius:40% 40% 0 0 / 8px 8px 0 0;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.beaker .fiber{position:absolute;left:50%;top:12%;width:2px;height:62%;background:#f0cd95;transform-origin:top;transition:.5s}
+.beaker.shrink .fiber{height:22%;top:60%;width:5px;border-radius:3px;background:#dba463}
+.beaker .bubbles i{position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.5);animation:bub 2s linear infinite}
+@keyframes bub{from{transform:translateY(0);opacity:.8}to{transform:translateY(-70px);opacity:0}}
+.beaker .steam{position:absolute;left:20%;right:20%;top:-16px;height:16px;background:radial-gradient(circle at 30% 80%,rgba(255,255,255,.3),transparent 60%);filter:blur(2px);animation:steam 3s ease-in-out infinite}
+@keyframes steam{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:.55;transform:translateY(-6px)}}
+
+/* ---- pilot ---- */
+.pilot-panel{background:linear-gradient(180deg,#1b222a,#141a21);border-radius:16px;padding:14px;color:#e8dfd0;margin-bottom:12px;border:1px solid rgba(255,255,255,.06)}
+.rollers{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:10px 0 14px;padding:8px 4px 0;position:relative}
+.roller-wrap{flex:1;text-align:center;position:relative}
+.roller{width:52px;height:52px;border-radius:50%;margin:0 auto;position:relative;background:conic-gradient(from 0deg,#5e6c78 0 40deg,#95a5b1 40deg 80deg,#5e6c78 80deg 120deg,#95a5b1 120deg 160deg,#5e6c78 160deg 200deg,#95a5b1 200deg 240deg,#5e6c78 240deg 280deg,#95a5b1 280deg 320deg,#5e6c78 320deg 360deg);box-shadow:inset 0 0 0 6px #2a333c,0 2px 6px rgba(0,0,0,.4);animation:spin 1.6s linear infinite}
+.roller:after{content:"";position:absolute;inset:38%;border-radius:50%;background:#1b222a}
+.roller-wrap.fault .roller{animation:shudder .16s linear infinite;box-shadow:inset 0 0 0 6px #6a3a2c,0 0 0 3px rgba(217,131,36,.25)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shudder{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-2px,1px) rotate(-2deg)}75%{transform:translate(2px,-1px) rotate(2deg)}}
+.roller-wrap .rl{font-size:9.5px;color:#9b9282;margin-top:6px;letter-spacing:.06em}
+.roller-wrap .hit{position:absolute;inset:-6px;border-radius:50%;border:1px dashed rgba(240,180,92,.7);animation:pulse 1.2s infinite}
+.thread-path{position:absolute;left:8%;right:8%;top:34px;height:2px;background:linear-gradient(90deg,#f0c98a,#e2ad63);opacity:.7;z-index:1}
+.ctl{margin:9px 0}
+.ctl .lab{display:flex;justify-content:space-between;font-size:11px;color:#b7ad9d;margin-bottom:4px}
+.ctl .lab b{color:#f3c98a;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3a444e}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(#f2c37e,#d18a2e);margin-top:-8px;box-shadow:0 2px 6px rgba(0,0,0,.4);border:0}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#3a444e}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#e0a44e}
+.gauge{display:block;width:100%;height:86px;border-radius:10px;background:#0f151b;margin-top:8px}
+.gauge-legend{display:flex;justify-content:space-between;font-size:10px;color:#8b8375;margin-top:4px}
+.readout-row{display:flex;gap:8px;margin-top:8px}
+.readout-row .r{flex:1;background:rgba(255,255,255,.04);border-radius:10px;padding:7px 9px;font-size:10px;color:#9f9585}
+.readout-row .r b{display:block;font-size:15px;color:#f1e6d2;margin-top:2px;font-variant-numeric:tabular-nums}
+.readout-row .r.good b{color:#7fd6c0}
+.readout-row .r.bad b{color:#f0a184}
+</style>
+
+<style>
+.seqs{display:flex;flex-direction:column}
+.seq{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px dashed var(--line);opacity:.42;transition:.3s}
+.seq:last-child{border-bottom:0}
+.seq.run,.seq.ok,.seq.bad{opacity:1}
+.seq .sdot{width:10px;height:10px;border-radius:50%;background:#c9bca6;flex:0 0 auto;box-shadow:0 0 0 4px rgba(0,0,0,.03)}
+.seq.run .sdot{background:var(--amber);animation:pulse .8s infinite}
+.seq.ok .sdot{background:var(--teal)}
+.seq.bad .sdot{background:var(--red)}
+.seq .sq-body{flex:1;min-width:0}
+.seq b{display:block;font-size:13px;font-weight:600}
+.seq small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.seq .sres{font-size:10px;color:var(--muted);flex:0 0 auto}
+.seq.ok .sres{color:var(--teal)}
+.seq.bad .sres{color:var(--red)}
+.seq.skip{opacity:.35}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.optgrid.threes{grid-template-columns:1fr 1fr 1fr}
+.opt{text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fffaf1;transition:.15s}
+.opt.chosen{border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,131,36,.13);background:#fff8ec}
+.opt b{display:block;font-size:13px;margin-bottom:3px}
+.opt span{display:block;font-size:10px;color:var(--amber-3);margin-bottom:4px}
+.opt small{display:block;font-size:10.5px;color:var(--muted);line-height:1.5}
+.optgrid.threes .opt{padding:8px}
+.optgrid.threes .opt b{font-size:11.5px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-stat{background:#fffaf1;border:1px solid var(--line);border-radius:12px;padding:10px}
+.mini-stat span{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em}
+.mini-stat b{display:block;font-family:var(--serif);font-size:18px;margin-top:3px}
+</style>
+<script>
+'use strict';
+/* ============================================================
+   一根丝的来路 — 单文件可玩游戏
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------------- sound ---------------- */
+const AudioKit = {
+  ctx: null,
+  on: false,
+  init() {
+    try { this.on = JSON.parse(localStorage.getItem('ys-sound') || 'true'); } catch (e) { this.on = true; }
+    if (localStorage.getItem('ys-sound') === null) this.on = true;
+  },
+  ensure() {
+    if (!this.on) return;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  tone(f, d, type = 'sine', g = 0.04, slide = 0) {
+    if (!this.on) return;
+    this.ensure();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), ga = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    ga.gain.setValueAtTime(0.0001, t);
+    ga.gain.linearRampToValueAtTime(g, t + 0.012);
+    ga.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(ga); ga.connect(this.ctx.destination);
+    o.start(t); o.stop(t + d + 0.03);
+  },
+  click() { this.tone(560, 0.05, 'triangle', 0.028); },
+  ok() { this.tone(640, 0.1, 'sine', 0.045); setTimeout(() => this.tone(860, 0.18, 'sine', 0.04), 85); },
+  chime() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.3, 'sine', 0.035), i * 110)); },
+  fail() { this.tone(200, 0.22, 'sawtooth', 0.03, -90); },
+  snap() { this.tone(1000, 0.06, 'square', 0.035, -700); },
+  boil() { this.tone(320, 0.5, 'sine', 0.02, 180); },
+  set(on) { this.on = on; try { localStorage.setItem('ys-sound', JSON.stringify(on)); } catch (e) {} }
+};
+AudioKit.init();
+
+/* ---------------- state ---------------- */
+const KEY = 'yisilai-v1';
+function freshState() {
+  return {
+    ver: 1, act: 1, loc: 'weave',
+    firstFiber: null, flags: {},
+    unlocked: { lab: false, pilot: false },
+    resin: { monomer: 'ester', dp: 2 },
+    bench: null, shelf: [], seq: 0, experiments: 0,
+    notes: [], achievements: [],
+    tuning: null, cone: null,
+    startedAt: Date.now(), ended: false, elapsed: 0
+  };
+}
+let S = freshState();
+let bench = null;
+let inGame = false;
+let dlg = { active: false, queue: [], idx: 0, onDone: null, typing: null, timer: null };
+
+function save() {
+  if (!inGame) return;
+  if (!S.ended) S.elapsed = Date.now() - S.startedAt;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+function hasSave() {
+  try { const raw = localStorage.getItem(KEY); if (!raw) return false; const d = JSON.parse(raw); return !!d && !d.ended; } catch (e) { return false; }
+}
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || !d.ver) return false;
+    S = Object.assign(freshState(), d);
+    return true;
+  } catch (e) { return false; }
+}
+function resetGame() {
+  inGame = false;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  S = freshState();
+  bench = null;
+  closeSheet();
+  hideDialog();
+  $('#gameScreen').classList.add('hidden');
+  $('#titleScreen').classList.remove('hidden');
+  refreshTitle();
+}
+function hasFlag(k) { return !!S.flags[k]; }
+function setFlag(k) { S.flags[k] = true; }
+function grantNote(id) {
+  if (S.notes.includes(id)) return false;
+  S.notes.push(id); save(); updateHUD();
+  setTimeout(() => toast('研究笔记 +1：' + NOTES[id].title), 420);
+  return true;
+}
+function grantAch(id) {
+  if (S.achievements.includes(id)) return false;
+  S.achievements.push(id); save();
+  toast('成就：' + ACHIEVEMENTS[id]);
+  AudioKit.chime();
+  return true;
+}
+function addSample(s) {
+  S.shelf.push(s);
+  if (S.shelf.length > 24) S.shelf.shift();
+  save(); updateHUD();
+}
+
+/* ---------------- data ---------------- */
+const MONO = {
+  ester: { name: '聚酯', chain: '酯键', base: 31, heat: 44, color: '#e9b878', desc: '二元酸与二元醇缩合，链节之间是酯键。' },
+  amide: { name: '聚酰胺', chain: '酰胺键', base: 36, heat: 74, color: '#cfe3df', desc: '二元酸与二元胺缩合，链节之间是酰胺键。链与链能互相抓住。' }
+};
+const DPL = [
+  { name: '缩聚不足', short: '不足', note: '反应时间短，链还太短。' },
+  { name: '缩聚充分', short: '充分', note: '抽走副产物，链慢慢变长。' },
+  { name: '延长缩聚', short: '延长', note: '真空多抽一会儿，得到更长的链。' }
+];
+const TARGET = { strength: 62, heat: 60, denier: 45, elong: 12, uniform: 74 };
+
+const NOTES = {
+  staudinger: { id: 'staudinger', year: '1920', title: '一根长链', tag: '史实', body: '施陶丁格提出：橡胶、纤维素这样的物质，本身就是由成千上万个原子共价连成的长链分子，而不是小分子靠微弱作用聚成的一团。这个说法在当时并不占上风。' },
+  hydrogen: { id: 'hydrogen', year: '1922', title: '氢化以后', tag: '史实', body: '如果橡胶只是小分子靠双键作用聚在一起，把双键氢化掉，聚集体就应该散开。施陶丁格把橡胶氢化后，发现它仍然保留着类似的性质。这个结果削弱了“聚集体”解释，支持了长链图像——但争论又持续了很多年。' },
+  glassrod: { id: 'glassrod', year: '1930', title: '玻璃棒', tag: '史实', body: '杜邦的卡罗瑟斯团队里，朱利安·希尔用分子蒸馏装置更有效地移走聚酯缩合产生的水，得到更高分子量的聚酯。他用玻璃棒从热物料里牵出一根丝，冷却后再拉伸，丝变得更强韧。' },
+  boil: { id: 'boil', year: '1930s', title: '沸水里的聚酯', tag: '史实', body: '早期聚酯纤维能成丝、能承重，却经不起沸水与水解。卡罗瑟斯团队因此转向聚酰胺。能成丝、能承力、能经受实际使用，第一次被分成三个问题。' },
+  nylon: { id: 'nylon', year: '1935', title: '另一种链', tag: '史实', body: '1935 年 2 月，卡罗瑟斯团队的杰拉德·伯切特做出聚酰胺 66；杜邦选定它进行工业化。己二酸与己二胺先成盐，再缩聚成长链。1938 年首批尼龙产品上市，1940 年尼龙丝袜开始售卖。' },
+  scale: { id: 'scale', year: '1938', title: '一根与一卷', tag: '史实', body: '实验室拉出一根丝，不等于车间能跑出一卷。熔融纺丝、牵伸和卷绕必须连续、均匀、少断头。尼龙量产过程中，工程师反复重做了纺丝组件、牵伸辊和上浆配方。' },
+  needle: { id: 'needle', year: '1930s', title: '织针上的锈', tag: '史实（转述）', body: '杜邦工业化初期，一种纱线上浆剂会腐蚀织针、黏住机器。厂房钢架都立起来了，团队还在为这件事找答案。这是这一章里我最喜欢的细节：一端是共价长链的理论，另一端是袜厂里卡住的一根针。' }
+};
+const NOTE_ORDER = ['staudinger', 'hydrogen', 'glassrod', 'boil', 'nylon', 'scale', 'needle'];
+const ACHIEVEMENTS = {
+  first_thread: '第一根丝',
+  steady_hand: '手上有准头',
+  broke_once: '断过，才拉得出来',
+  predicted: '你押对了',
+  switched: '换了一种链',
+  boiled: '沸水教训',
+  cone: '一卷，五千米',
+  bearing: '那只发抖的辊',
+  needle: '一根针的分量',
+  finished: '让织机跑完'
+};
+
+/* ---------------- model ---------------- */
+function makeSample(monomer, dp, hot, cold, steady) {
+  const m = MONO[monomer];
+  const t = clamp(hot * cold, 1, 7);
+  const drawF = Math.log(t) / Math.log(6.5);
+  const df = [0, 0.5, 1][dp];
+  const strength = Math.round(clamp(m.base + 19 * df + 15 * drawF + (cold > 1.08 ? 5 : 0) + (steady - 0.72) * 7, 15, 96));
+  const heat = Math.round(m.heat + 8 * df + (cold > 1.08 ? 2 : 0));
+  const denier = Math.max(8, Math.round(140 / t));
+  const elong = Math.round(clamp(58 / (1 + 0.42 * t), 7, 55));
+  const uniformity = Math.round(clamp(54 + 42 * steady, 52, 96));
+  return {
+    id: ++S.seq, monomer, dp,
+    hot: +hot.toFixed(2), cold: +cold.toFixed(2), total: +t.toFixed(2),
+    strength, heat, denier, elong, uniformity,
+    steady: +steady.toFixed(2), created: Date.now()
+  };
+}
+function sampleName(s) {
+  return MONO[s.monomer].name + '丝 · ' + DPL[s.dp].short;
+}
+function sampleSub(s) {
+  return '牵伸 ×' + s.total.toFixed(2) + ' · ' + s.denier + 'd · ' + DPL[s.dp].name;
+}
+function checkDenier(s) { return s.denier <= TARGET.denier; }
+function checkElong(s) { return s.elong >= TARGET.elong; }
+function checkStrength(s) { return s.strength >= TARGET.strength; }
+function checkHeat(s) { return s.heat >= TARGET.heat; }
+function benchChecks(s) {
+  return [
+    { key: 'denier', label: '纤度', ok: checkDenier(s), head: '上机', msg: '丝太粗。针织机的针舌带不动这么粗的丝，织出来像麻绳。' },
+    { key: 'elong', label: '伸长', ok: checkElong(s), head: '上机', msg: '太脆了。刚上机，丝就崩断。' },
+    { key: 'strength', label: '强度', ok: checkStrength(s), head: '织造', msg: '织到一半，断了。这台机器最怕细丝突然断头。' },
+    { key: 'heat', label: '耐热', ok: checkHeat(s), head: '精练', msg: '沸水一过，丝缩成一团。袜子硬得像块小板。' }
+  ];
+}
+function coneChecks(s) {
+  return [
+    { key: 'denier', label: '纤度', ok: checkDenier(s), head: '上机', msg: '丝太粗，筘齿过不去。' },
+    { key: 'elong', label: '伸长', ok: checkElong(s), head: '上机', msg: '丝太脆，过导纱器就断。' },
+    { key: 'strength', label: '强度', ok: checkStrength(s), head: '织造', msg: '针筒转到一半，断了。' },
+    { key: 'heat', label: '耐热', ok: checkHeat(s), head: '精练', msg: '沸水一过，袜子缩水。' },
+    { key: 'uniform', label: '均匀', ok: s.uniformity >= TARGET.uniform, head: '成袜检查', msg: '袜面一道粗、一道细——这卷丝的粗细在跑。' }
+  ];
+}
+function pilotFluct(sample, draw, wind, fault) {
+  const req = sample.total;
+  const ratio = draw / 12;
+  const err = Math.abs(Math.log(ratio / req));
+  const werr = Math.abs(wind / draw - 1.03);
+  return +(1.4 + 62 * err + 34 * werr + (fault ? 8 : 0)).toFixed(1);
+}
+function makeCone(sample, fluct) {
+  return Object.assign({}, sample, {
+    uniformity: Math.round(clamp(98 - fluct * 3.0, 58, 97)),
+    strength: Math.min(97, sample.strength + 4),
+    heat: Math.min(99, sample.heat + 2),
+    coneFluct: fluct,
+    cone: true
+  });
+}
+function barColor(ok, inv) {
+  return ok ? 'good' : 'bad';
+}
+function statRows(s, keys) {
+  const defs = {
+    strength: { label: '强度', max: 100, t: TARGET.strength, unit: '', desc: '拉断它需要多少力' },
+    heat: { label: '耐热', max: 100, t: TARGET.heat, unit: '', desc: '能不能过沸水' },
+    denier: { label: '纤度', max: 70, t: TARGET.denier, unit: 'd', desc: '越细数字越小', inv: true },
+    elong: { label: '伸长', max: 60, t: TARGET.elong, unit: '%', desc: '能拉多长再断' },
+    uniformity: { label: '均匀', max: 100, t: TARGET.uniform, unit: '', desc: '粗细一致的程度' }
+  };
+  return keys.map(k => {
+    const d = defs[k];
+    const v = s[k];
+    const pct = clamp(v / d.max * 100, 0, 100);
+    const ok = d.inv ? v <= d.t : v >= d.t;
+    return '<div class="stat"><span>' + d.label + '</span>' +
+      '<span class="bar"><i class="' + (ok ? '' : 'bad') + '" style="width:' + pct.toFixed(1) + '%"></i><b style="left:' + (d.t / d.max * 100).toFixed(1) + '%"></b></span>' +
+      '<span class="val">' + v + d.unit + '</span></div>';
+  }).join('');
+}
+function statsHTML(s, keys, night) {
+  return '<div class="stats' + (night ? ' night' : '') + '">' + statRows(s, keys) + '</div>';
+}
+
+/* ---------------- UI primitives ---------------- */
+let toastTimer = null;
+function toast(msg, ms) {
+  const root = $('#toastRoot');
+  while (root.children.length >= 2) root.removeChild(root.firstChild);
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  root.appendChild(t);
+  setTimeout(() => t.remove(), (ms || 2600) + 200);
+}
+
+let sheetLocked = false;
+function openSheet(opts) {
+  sheetLocked = opts.closable === false;
+  const root = $('#modalRoot');
+  const actions = (opts.actions || []).map((a, i) =>
+    '<button class="btn ' + (a.cls || 'ghost') + '" data-act="' + i + '">' + a.label + '</button>'
+  ).join('');
+  root.innerHTML =
+    '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="grabber"></div>' +
+      '<div class="sheet-head"><div><h2>' + (opts.title || '') + '</h2>' +
+        (opts.kicker ? '<div class="eyebrow" style="margin-top:4px">' + opts.kicker + '</div>' : '') +
+      '</div>' +
+      (opts.closable === false ? '' : '<button class="x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>') +
+      '</div>' +
+      '<div class="sheet-body">' + (opts.body || '') + '</div>' +
+      (actions ? '<div class="sheet-actions">' + actions + '</div>' : '') +
+    '</div>';
+  root.classList.add('open');
+  if (opts.closable !== false) {
+    root.querySelector('[data-close]').addEventListener('click', () => { AudioKit.click(); closeSheet(); });
+    root.onclick = e => { if (e.target === root) closeSheet(); };
+  } else {
+    root.onclick = null;
+  }
+  (opts.actions || []).forEach((a, i) => {
+    const btn = root.querySelector('[data-act="' + i + '"]');
+    if (btn) btn.addEventListener('click', () => {
+      AudioKit.click();
+      if (a.onClick) a.onClick();
+      else closeSheet();
+    });
+  });
+  if (opts.onMount) opts.onMount(root);
+  return root;
+}
+function closeSheet() {
+  sheetLocked = false;
+  const root = $('#modalRoot');
+  root.classList.remove('open');
+  root.innerHTML = '';
+}
+
+/* ---------------- dialogue ---------------- */
+function say(lines, onDone) {
+  dlg.queue = Array.isArray(lines) ? lines.slice() : [lines];
+  dlg.idx = 0; dlg.onDone = onDone || null; dlg.active = true;
+  $('#dialogLayer').classList.remove('hidden');
+  $('#stage').classList.add('locked');
+  renderDialogLine();
+}
+function renderDialogLine() {
+  const line = dlg.queue[dlg.idx];
+  if (!line) return;
+  const face = line.who ? line.who.slice(0, 1) : '？';
+  $('#dialogLayer').innerHTML =
+    '<div class="dlg"><div class="dlg-card">' +
+      '<div class="dlg-who"><span class="dlg-face">' + esc(face) + '</span>' +
+        '<span class="n">' + esc(line.who || '') + '</span>' +
+        (line.role ? '<span class="r">' + esc(line.role) + '</span>' : '') +
+      '</div>' +
+      '<div class="dlg-text" id="dlgText"></div>' +
+      '<div class="dlg-next">轻触继续</div>' +
+    '</div></div>';
+  const el = $('#dlgText');
+  const full = line.text || '';
+  el.textContent = '';
+  clearInterval(dlg.timer);
+  let i = 0;
+  dlg.timer = setInterval(() => {
+    i += 1;
+    el.textContent = full.slice(0, i);
+    if (i >= full.length) { clearInterval(dlg.timer); dlg.timer = null; }
+  }, 26);
+  if (AudioKit.on && i === 0) AudioKit.tone(400 + Math.random() * 60, 0.03, 'sine', 0.012);
+  $('#dialogLayer').onclick = () => {
+    if (dlg.timer) {
+      clearInterval(dlg.timer); dlg.timer = null;
+      el.textContent = full;
+      return;
+    }
+    dlg.idx += 1;
+    if (dlg.idx < dlg.queue.length) {
+      AudioKit.click();
+      renderDialogLine();
+    } else {
+      const cb = dlg.onDone;
+      hideDialog();
+      if (cb) setTimeout(cb, 120);
+    }
+  };
+}
+function hideDialog() {
+  clearInterval(dlg.timer); dlg.timer = null;
+  dlg.active = false;
+  $('#dialogLayer').classList.add('hidden');
+  $('#dialogLayer').innerHTML = '';
+  $('#dialogLayer').onclick = null;
+  $('#stage').classList.remove('locked');
+}
+
+/* ---------------- HUD ---------------- */
+const LOC_NAME = { weave: '织袜厂', lab: '研究室', pilot: '中试车间' };
+function updateHUD() {
+  $('#hudLoc').textContent = LOC_NAME[S.loc] || '';
+  const order = ['weave', 'lab', 'pilot'];
+  const cur = order.indexOf(S.loc);
+  const doneMap = {
+    weave: !!S.flags.firstOrderDone,
+    lab: !!S.unlocked.pilot,
+    pilot: !!S.cone
+  };
+  $$('#progress .p').forEach(p => {
+    const i = order.indexOf(p.dataset.p);
+    p.classList.toggle('on', i === cur);
+    p.classList.toggle('done', doneMap[p.dataset.p] || i < cur);
+  });
+  const nb = $('#notesBadge'), sb = $('#samplesBadge');
+  nb.textContent = S.notes.length;
+  nb.classList.toggle('hidden', S.notes.length === 0);
+  sb.textContent = S.shelf.length;
+  sb.classList.toggle('hidden', S.shelf.length === 0);
+}
+
+/* ---------------- pages: title ---------------- */
+function refreshTitle() {
+  const showContinue = hasSave();
+  $('#btnContinue').classList.toggle('hidden', !showContinue);
+  $('#btnStart').textContent = showContinue ? '重新开始' : '开始这一章';
+  $('#btnSoundTitle').textContent = '声音：' + (AudioKit.on ? '开' : '关');
+  if (showContinue) {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      const loc = LOC_NAME[d.loc] || '厂里';
+      $('#saveInfo').textContent = loc;
+    } catch (e) {}
+  }
+}
+
+/* ---------------- achievements list ---------------- */
+function achievementsHTML() {
+  return Object.keys(ACHIEVEMENTS).map(k =>
+    '<span class="chip ' + (S.achievements.includes(k) ? 'amber' : '') + '" style="' + (S.achievements.includes(k) ? '' : 'opacity:.4') + '">' + (S.achievements.includes(k) ? '✦ ' : '· ') + ACHIEVEMENTS[k] + '</span>'
+  ).join('');
+}
+
+/* ---------------- scene art ---------------- */
+function artWeave() {
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="wbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33271c"/><stop offset="55%" stop-color="#251c15"/><stop offset="1" stop-color="#16110d"/></linearGradient>
+    <radialGradient id="wglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcb7d" stop-opacity=".75"/><stop offset="1" stop-color="#ffcb7d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wbeam" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#ffc778" stop-opacity=".28"/><stop offset="1" stop-color="#ffc778" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wthread" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dcc0" stop-opacity=".9"/><stop offset="1" stop-color="#b98a55" stop-opacity=".5"/></linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#wbg)"/>
+  <g opacity=".55">
+    <rect x="262" y="26" width="104" height="108" rx="3" fill="#4a3524" stroke="#6b4d32" stroke-width="2"/>
+    <rect x="269" y="33" width="90" height="94" fill="#f0b464"/>
+    <rect x="269" y="33" width="90" height="94" fill="url(#wglow)" opacity=".7"/>
+    <path d="M269 80 H359 M314 33 V127" stroke="#5a402b" stroke-width="3"/>
+    <path d="M269 33 L359 127 M359 33 L269 127" stroke="#5a402b" stroke-width="1.4" opacity=".6"/>
+    <path d="M262 134 L366 134 L400 220 L210 220 Z" fill="url(#wbeam)"/>
+  </g>
+  <ellipse cx="314" cy="86" rx="90" ry="74" fill="url(#wglow)" opacity=".22"/>
+  <g stroke="#3d2c20" stroke-width="2" fill="none" opacity=".9">
+    <rect x="26" y="70" width="150" height="104" rx="2" fill="#231a13"/>
+    <rect x="26" y="70" width="150" height="12" fill="#3a2a1e"/>
+    <path d="M36 82 V170 M166 82 V170"/>
+  </g>
+  <g stroke="url(#wthread)" stroke-width=".7" opacity=".8">
+    <path d="M44 92 V168 M52 92 V168 M60 92 V168 M68 92 V168 M76 92 V168 M84 92 V168 M92 92 V168 M100 92 V168 M108 92 V168 M116 92 V168 M124 92 V168 M132 92 V168 M140 92 V168 M148 92 V168 M156 92 V168"/>
+  </g>
+  <rect x="38" y="128" width="128" height="26" fill="#4a3524" opacity=".9"/>
+  <g opacity=".85">
+    <circle cx="216" cy="150" r="17" fill="#5a402b"/><circle cx="216" cy="150" r="11" fill="#d8a86a"/>
+    <circle cx="252" cy="158" r="14" fill="#4c3423"/><circle cx="252" cy="158" r="9" fill="#bf8250"/>
+    <path d="M216 150 C 250 170, 250 120, 292 138" stroke="#e7c398" stroke-width="1.3" fill="none"/>
+  </g>
+  <g opacity=".92">
+    <path d="M172 26 h14 v38 c0 5 3 8 7 10 c6 3 4 12 -3 12 h-13 c-4 0 -7 -3 -7 -7 V26 z" fill="#8a6544"/>
+    <path d="M174 32 h10 v7 h-10 z" fill="#c79a68"/>
+    <path d="M196 34 h12 v32 c0 4 3 7 6 9 c5 3 3 10 -3 10 h-10 c-4 0 -6 -3 -6 -7 V34 z" fill="#75563c"/>
+    <path d="M198 39 h8 v6 h-8 z" fill="#b3875b"/>
+    <path d="M164 24 H216" stroke="#4a3828" stroke-width="2"/>
+  </g>
+  <g opacity=".3" stroke="#8a6544" stroke-width=".6">
+    <path d="M20 186 H380 M20 196 H380 M20 206 H380"/>
+  </g>
+  <circle cx="314" cy="86" r="2.4" fill="#ffe2b0" opacity=".8"/>
+  <g opacity=".2" fill="#ffd9a0"><circle cx="300" cy="60" r="1.4"/><circle cx="330" cy="104" r="1.2"/><circle cx="286" cy="110" r="1"/></g>
+</svg>`;
+}
+function artLab() {
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="lbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16242c"/><stop offset="60%" stop-color="#101a21"/><stop offset="1" stop-color="#0b1116"/></linearGradient>
+    <radialGradient id="lglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb35e" stop-opacity=".65"/><stop offset="1" stop-color="#ffb35e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe3b2" stop-opacity=".9"/><stop offset="1" stop-color="#ffe3b2" stop-opacity="0"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe0e2" stop-opacity=".3"/><stop offset="1" stop-color="#7fb0b6" stop-opacity=".12"/></linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3442"/><stop offset="1" stop-color="#16252d"/></linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#lbg)"/>
+  <rect x="272" y="22" width="104" height="112" rx="2" fill="url(#moon)" stroke="#2b4350" stroke-width="1.6"/>
+  <path d="M272 76 H376 M324 22 V134" stroke="#2b4350" stroke-width="1.6"/>
+  <circle cx="344" cy="50" r="10" fill="#cfe1de" opacity=".55"/>
+  <circle cx="341" cy="47" r="9" fill="#1b2c36" opacity=".9"/>
+  <g opacity=".5" fill="#cfe1de"><circle cx="300" cy="44" r="1"/><circle cx="316" cy="96" r="1.2"/><circle cx="356" cy="112" r=".9"/><circle cx="290" cy="118" r=".8"/></g>
+  <path d="M120 0 V62" stroke="#2e3a42" stroke-width="2"/>
+  <path d="M100 62 h40 l10 14 h-60 z" fill="#39464f"/>
+  <ellipse cx="120" cy="84" rx="46" ry="30" fill="url(#lamp)" opacity=".55"/>
+  <circle cx="120" cy="78" r="3.4" fill="#ffe6ba"/>
+  <path d="M0 156 H400 V220 H0 Z" fill="#1a2228"/>
+  <path d="M0 156 H400" stroke="#3a4952" stroke-width="2"/>
+  <g>
+    <path d="M52 156 V126 h14 v-10 h10 v40" fill="#2a343c" stroke="#43535e" stroke-width="1.2"/>
+    <path d="M66 96 h8 v10 h-8 z" fill="#2a343c"/>
+    <ellipse cx="70" cy="96" rx="20" ry="7" fill="#384a54"/>
+    <path d="M56 92 q14 -20 28 0" fill="none" stroke="#7fb0b6" stroke-width="1.2" opacity=".7"/>
+    <path d="M88 110 h18 v34 h-18 z" fill="url(#glass)" stroke="#7fb0b6" stroke-opacity=".4"/>
+    <path d="M97 110 v-12 h2 v12" fill="none" stroke="#7fb0b6" stroke-width="1.2" opacity=".5"/>
+  </g>
+  <g>
+    <ellipse cx="196" cy="150" rx="34" ry="8" fill="#3a2a1c"/>
+    <ellipse cx="196" cy="148" rx="26" ry="6" fill="#c2752e" opacity=".9"/>
+    <ellipse cx="196" cy="148" rx="26" ry="6" fill="url(#lglow)"/>
+    <path d="M172 140 h48 l-6 -24 h-36 z" fill="#3c4c55" opacity=".9"/>
+    <path d="M180 116 v-16 h6 v16" fill="none" stroke="#8fc0c2" stroke-width="2" opacity=".7"/>
+    <path d="M206 116 v-22 h6 v22" fill="none" stroke="#8fc0c2" stroke-width="2" opacity=".5"/>
+    <circle cx="196" cy="148" r="46" fill="url(#lglow)" opacity=".35"/>
+  </g>
+  <g transform="translate(250 138)">
+    <rect x="0" y="0" width="46" height="24" rx="2" fill="#d9cbb4" opacity=".9" transform="rotate(-6)"/>
+    <path d="M4 6 h38 M4 12 h30 M4 18 h34" stroke="#8d7d64" stroke-width="1" opacity=".7" transform="rotate(-6)"/>
+    <rect x="14" y="-12" width="26" height="10" rx="2" fill="#2c3942" transform="rotate(-6)"/>
+  </g>
+  <g stroke="#4d5f69" stroke-width=".8" opacity=".45"><path d="M0 176 H400 M0 192 H400 M0 208 H400"/></g>
+  <g opacity=".5" fill="#a9c7c6"><circle cx="70" cy="132" r="1.2"/><circle cx="76" cy="140" r="1"/><circle cx="62" cy="144" r=".9"/></g>
+</svg>`;
+}
+function artPilot() {
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#182129"/><stop offset="1" stop-color="#0c1116"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6d78"/><stop offset="1" stop-color="#39454e"/></linearGradient>
+    <radialGradient id="ply" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd08a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#pbg)"/>
+  <g stroke="#2b3942" stroke-width="1" opacity=".8">
+    <path d="M0 34 H400 M0 70 H400 M0 106 H400"/>
+    <path d="M60 0 V150 M140 0 V150 M220 0 V150 M300 0 V150"/>
+  </g>
+  <g opacity=".5"><circle cx="330" cy="26" r="3" fill="#e0a44e"/><circle cx="342" cy="26" r="3" fill="#4f8c83"/></g>
+  <g transform="translate(20 84)">
+    <path d="M0 44 h66 l14 -22 h-22 l-10 14 h-48 z" fill="url(#metal)"/>
+    <rect x="0" y="20" width="42" height="30" rx="4" fill="#45535d"/>
+    <rect x="8" y="26" width="26" height="10" rx="2" fill="#2b353d"/>
+    <path d="M44 22 l20 -20 h26 l-14 20 z" fill="#5a6a75"/>
+    <rect x="78" y="0" width="30" height="24" rx="2" fill="#3b4750"/>
+    <path d="M84 24 v-8 h6 v8" fill="none" stroke="#6d7f89" stroke-width="2"/>
+    <ellipse cx="30" cy="52" rx="40" ry="10" fill="url(#ply)" opacity=".5"/>
+  </g>
+  <g stroke="#e2b06a" stroke-width="1.6" fill="none" opacity=".85">
+    <path d="M152 96 C 180 96, 176 126, 210 126 S 246 108, 268 108 S 300 126, 330 126"/>
+  </g>
+  <g>
+    <g transform="translate(210 118)"><circle r="15" fill="url(#metal)"/><circle r="5" fill="#1a232a"/></g>
+    <g transform="translate(252 112)"><circle r="12" fill="url(#metal)"/><circle r="4" fill="#1a232a"/></g>
+    <g transform="translate(292 120)"><circle r="13" fill="url(#metal)"/><circle r="4.5" fill="#1a232a"/></g>
+  </g>
+  <g transform="translate(320 144)">
+    <path d="M0 30 l24 -8 v34 l-24 8 z" fill="#7a5a3a"/>
+    <path d="M24 22 l18 6 v34 l-18 -6 z" fill="#9c7448"/>
+    <ellipse cx="21" cy="30" rx="7" ry="12" fill="#d9c39e" transform="rotate(-16 21 30)"/>
+  </g>
+  <g transform="translate(340 40)">
+    <rect x="0" y="0" width="50" height="64" rx="3" fill="#232e36" stroke="#3d4c56"/>
+    <rect x="7" y="8" width="36" height="18" rx="2" fill="#0f171c"/>
+    <path d="M11 16 h24" stroke="#7fd6c0" stroke-width="1.4"/>
+    <circle cx="12" cy="40" r="3" fill="#d98324"/><circle cx="24" cy="40" r="3" fill="#3f948a"/><circle cx="36" cy="40" r="3" fill="#37454e"/>
+    <path d="M8 54 h34" stroke="#37454e" stroke-width="2"/>
+  </g>
+  <g stroke="#3a4750" stroke-width=".8" opacity=".5"><path d="M0 186 H400 M0 202 H400 M0 218 H400"/></g>
+</svg>`;
+}
+
+/* ---------------- generic sequence sheet ---------------- */
+function runSequence(opts) {
+  const { title, kicker, items, onEnd, finalNote } = opts;
+  const body = '<div class="seqs">' + items.map((it, i) =>
+    '<div class="seq" id="seq' + i + '"><span class="sdot"></span><div class="sq-body"><b>' + esc(it.label) + '</b>' +
+    (it.note ? '<small>' + esc(it.note) + '</small>' : '') + '</div><span class="sres"></span></div>'
+  ).join('') + '</div><div id="seqMsg" class="small muted" style="margin-top:12px;min-height:2.6em">' + (opts.lead || '') + '</div>';
+  let i = 0;
+  const finish = () => {
+    const failed = items.some(x => !x.ok);
+    const shown = '<div class="seqs">' + items.map((it, j) =>
+      '<div class="seq ' + (j < i ? (it.ok ? 'ok' : 'bad') : 'skip') + '"><span class="sdot"></span><div class="sq-body"><b>' + esc(it.label) + '</b>' +
+      (it.note ? '<small>' + esc(it.note) + '</small>' : '') + '</div><span class="sres">' +
+      (j < i ? (it.ok ? '通过' : '失败') : '未进行') + '</span></div>'
+    ).join('') + '</div><div class="small muted" style="margin-top:12px">' +
+      (failed ? esc(items.find(x => !x.ok).msg || '') : esc(finalNote || '')) + '</div>';
+    openSheet({
+      title, kicker, closable: false, body: shown,
+      actions: [{ label: failed ? '知道了' : '继续', cls: failed ? 'ghost' : 'primary', onClick: () => { closeSheet(); if (onEnd) onEnd(failed); } }]
+    });
+    if (failed) AudioKit.fail(); else AudioKit.ok();
+  };
+  openSheet({ title, kicker, closable: false, body, actions: [] });
+  const step = () => {
+    if (i >= items.length) { finish(); return; }
+    const it = items[i];
+    const row = $('#seq' + i);
+    if (row) row.classList.add('run');
+    setTimeout(() => {
+      if (row) {
+        row.classList.remove('run');
+        row.classList.add(it.ok ? 'ok' : 'bad');
+        row.querySelector('.sres').textContent = it.ok ? '通过' : '失败';
+      }
+      const msg = $('#seqMsg');
+      if (msg && !it.ok) msg.textContent = it.msg || '';
+      i += 1;
+      if (!it.ok) { finish(); } else { step(); }
+    }, it.delay || 680);
+  };
+  setTimeout(step, 260);
+}
+
+/* ---------------- supply map ---------------- */
+const MAP = {
+  mulberry: { x: 64, y: 46, label: '桑田', kind: 'old', desc: '蚕吃桑叶。桑田决定了一年能有多少丝。' },
+  silkworm: { x: 122, y: 82, label: '蚕室', kind: 'old', desc: '养蚕看季节，也看运气。' },
+  reeling: { x: 184, y: 82, label: '缫丝', kind: 'old', desc: '把茧上的丝抽出来，几根并成一根。' },
+  pulp: { x: 52, y: 150, label: '木浆', kind: 'old', desc: '木材里的纤维素，是另一种丝的起点。' },
+  xanth: { x: 104, y: 184, label: '黄化', kind: 'old', desc: '把纤维素变成可溶的黏胶。' },
+  viscose: { x: 168, y: 184, label: '粘胶纺丝', kind: 'old', desc: '把黏胶压进凝固浴，重新变成丝。' },
+  workshop: { x: 278, y: 122, label: '织袜厂', kind: 'old', desc: '秦记织袜厂。你接单的地方。' },
+  socks: { x: 326, y: 74, label: '袜子', kind: 'old', desc: '最后穿在脚上的东西。' },
+  tar: { x: 48, y: 300, label: '煤焦油', kind: 'new', desc: '苯、环己烷等芳香族原料的来路。' },
+  acid: { x: 108, y: 270, label: '己二酸', kind: 'new', desc: '六碳二酸。尼龙 66 的一半。' },
+  amine: { x: 108, y: 330, label: '己二胺', kind: 'new', desc: '六碳二胺。尼龙 66 的另一半。' },
+  salt: { x: 168, y: 300, label: '尼龙盐', kind: 'new', desc: '两种单体先成盐，配比才准。' },
+  poly: { x: 222, y: 300, label: '缩聚', kind: 'new', desc: '抽走水，链一点点变长。' },
+  spin: { x: 266, y: 260, label: '熔融纺丝', kind: 'new', desc: '把熔体从喷丝板挤成丝。' },
+  draw: { x: 300, y: 202, label: '牵伸', kind: 'new', desc: '把链拉直、排齐。' }
+};
+const MAP_EDGES = [
+  ['mulberry', 'silkworm'], ['silkworm', 'reeling'], ['reeling', 'workshop'],
+  ['pulp', 'xanth'], ['xanth', 'viscose'], ['viscose', 'workshop'],
+  ['workshop', 'socks'],
+  ['tar', 'acid'], ['tar', 'amine'], ['acid', 'salt'], ['amine', 'salt'],
+  ['salt', 'poly'], ['poly', 'spin'], ['spin', 'draw'], ['draw', 'workshop']
+];
+function mapSVG(full) {
+  const edges = MAP_EDGES.map(([a, b]) => {
+    const A = MAP[a], B = MAP[b];
+    const lit = full || (A.kind === 'old' && B.kind === 'old');
+    return '<line class="map-edge' + (lit ? ' lit' : '') + '" x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '"/>';
+  }).join('');
+  const nodes = Object.keys(MAP).map(k => {
+    const n = MAP[k];
+    const on = full || n.kind === 'old';
+    const label = on ? n.label : '？';
+    return '<g class="map-node' + (on ? ' on' : '') + '" data-node="' + k + '" opacity="' + (on ? 1 : 0.28) + '">' +
+      '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (on ? 7 : 5.5) + '" fill="' + (n.kind === 'new' ? '#d98324' : '#3f948a') + '" opacity="' + (on ? .9 : .5) + '"/>' +
+      '<circle cx="' + n.x + '" cy="' + n.y + '" r="12" fill="none" stroke="' + (n.kind === 'new' ? '#d98324' : '#3f948a') + '" stroke-opacity=".28"/>' +
+      '<text x="' + n.x + '" y="' + (n.y + 21) + '">' + label + '</text></g>';
+  }).join('');
+  return '<svg viewBox="0 0 360 400" preserveAspectRatio="xMidYMid meet">' +
+    '<rect width="360" height="400" fill="#151b22"/>' +
+    '<g opacity=".35" stroke="#2a343e" stroke-width=".5">' +
+      '<path d="M0 60 H360 M0 100 H360 M0 140 H360 M0 180 H360 M0 220 H360 M0 260 H360 M0 300 H360 M0 340 H360"/>' +
+      '<path d="M60 0 V400 M120 0 V400 M180 0 V400 M240 0 V400 M300 0 V400"/>' +
+    '</g>' + edges + nodes + '</svg>';
+}
+function openMapSheet(full, back) {
+  const body = '<div class="map-wrap">' + mapSVG(full) + '</div>' +
+    '<div class="map-legend"><span><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#3f948a;margin-right:4px"></i>老路</span>' +
+    '<span><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#d98324;margin-right:4px"></i>你接上的新路</span>' +
+    '<span>点节点看细节</span></div>' +
+    (full ? '' : '<p class="small muted" style="margin-top:10px">这张地图现在只有上半截。下半截的节点，还等着有人把它们接起来。</p>');
+  const root = openSheet({
+    title: '一张供应地图',
+    kicker: full ? '章末 · 同一张地图' : '章首 · 同一张地图',
+    body,
+    actions: [{ label: back ? '回到结局' : '收起地图', cls: 'ghost', onClick: () => {
+      closeSheet();
+      if (back) setTimeout(back, 120);
+    } }]
+  });
+  $$('.map-node', root).forEach(g => {
+    g.addEventListener('click', () => {
+      AudioKit.click();
+      const n = MAP[g.dataset.node];
+      const on = full || n.kind === 'old';
+      if (!on) {
+        toast('这条路现在还走不通。');
+        return;
+      }
+      openSheet({
+        title: n.label,
+        kicker: n.kind === 'new' ? '新接上的一环' : '原有的来路',
+        body: '<p>' + n.desc + '</p>',
+        actions: [{ label: '回到地图', cls: 'ghost', onClick: () => openMapSheet(full, back) }]
+      });
+    });
+  });
+}
+
+/* ---------------- weave scene ---------------- */
+function weaveHTML() {
+  const art = '<div class="scene-art">' + artWeave() +
+    '<div class="caption"><div class="t">秦记织袜厂</div><div class="s">1930 · 夏</div></div></div>';
+  if (!S.flags.firstOrderDone) {
+    const chosen = S.firstFiber;
+    return art +
+      '<div class="card"><div class="eyebrow">样品单 · 第一打</div>' +
+      '<h3>这个夏天，先织一打袜子</h3>' +
+      '<p>秦掌柜把两小把丝样推到你面前。两种都能上机，但来路不一样。挑一种，替她把这一打做完。</p>' +
+      '</div>' +
+      '<div class="fiber-grid">' +
+        fiberCard('silk', '蚕丝', '桑田 → 蚕室 → 缫丝 → 织坊', '柔、亮，贴脚。价格贵，产量看季节；煮练时怕碱。', chosen) +
+        fiberCard('rayon', '人造丝', '木浆 → 黄化 → 凝固浴 → 织坊', '便宜、粗细匀，能大批量做。湿了容易软，强度掉得快。', chosen) +
+      '</div>' +
+      '<div class="card tight" id="fiberDetail"><p class="small muted">选一种丝，看看它会走哪条路。</p></div>' +
+      '<button class="btn primary wide" id="btnWeave" ' + (chosen ? '' : 'disabled') + '>把这一批丝送上织机</button>' +
+      '<p class="art-note">这一章要问的，不是哪种丝更便宜。是：除了地里长的和木浆里化的，还有没有第三条路。</p>' +
+      '<div class="center" style="margin-top:6px"><button class="link" id="btnMapEarly">先看看这张供应地图</button></div>';
+  }
+  if (S.act >= 5) {
+    return art +
+      '<div class="card"><div class="eyebrow">最后一卷</div><h3>丝已经卷好了</h3>' +
+      '<p>这卷丝来自你自己接起来的那条路：单体、缩聚、纺丝、牵伸。现在，把它送上同一台织机。</p>' +
+      statsHTML(S.cone, ['strength', 'heat', 'denier', 'elong', 'uniformity']) +
+      '</div>' +
+      '<button class="btn amber wide" id="btnFinalWeave">开动织机</button>' +
+      '<div class="btn-group" style="margin-top:10px"><button class="btn ghost" id="btnMapEnd">看看这张地图</button></div>';
+  }
+  return art +
+    '<div class="card"><div class="eyebrow">第一单已交</div><h3>一打袜子，顺利下机</h3>' +
+    '<p>秦掌柜把袜子叠好，压在玻璃柜台下。她说，夏天还长。</p>' +
+    '<p class="small muted">研究室里那包切片还在等你。</p></div>' +
+    '<div class="btn-group"><button class="btn primary" id="btnGoLab">去研究室</button>' +
+    '<button class="btn ghost" id="btnMap">看看供应地图</button></div>' +
+    '<p class="art-note">提示：右上角的笔记本会记下你遇到的历史节点；样品架里留着你做过的每一根丝。</p>';
+}
+function fiberCard(k, name, chain, desc, chosen) {
+  return '<button class="fiber' + (chosen === k ? ' chosen' : '') + '" data-fiber="' + k + '">' +
+    '<div class="fi">' + (k === 'silk' ? '天然纤维' : '再生纤维') + '</div>' +
+    '<h4>' + name + '</h4><p>' + desc + '</p>' +
+    '<div class="chain">' + chain + '</div></button>';
+}
+function fiberDetailHTML(k) {
+  if (!k) return '<p class="small muted">选一种丝，看看它会走哪条路。</p>';
+  if (k === 'silk') {
+    return '<div class="eyebrow">桑蚕丝</div><p class="small">蚕吐出的是蛋白质长链，一根茧丝可以很长。缫丝时把几根并在一起，就有了能上机的丝。它的强度来自长链本身，可链与链之间没有化学交联，遇碱、遇长时间沸煮会受伤。</p><p class="small muted">你已经拥有了一整套很聪明的材料工业——在高分子学说出现之前。</p>';
+  }
+  return '<div class="eyebrow">粘胶人造丝</div><p class="small">把木材里的纤维素用碱和二硫化碳处理成可溶的黏胶，再压进凝固浴里重新成丝。它证明了一件事：天然长链可以被拆开、再重新纺出来。</p><p class="small muted">但它终究还是纤维素。能不能不依赖现成的长链，从小分子开始？</p>';
+}
+function mountWeave() {
+  $$('.fiber').forEach(b => b.addEventListener('click', () => {
+    AudioKit.click();
+    S.firstFiber = b.dataset.fiber;
+    $$('.fiber').forEach(x => x.classList.toggle('chosen', x === b));
+    $('#fiberDetail').innerHTML = fiberDetailHTML(S.firstFiber);
+    const btn = $('#btnWeave');
+    if (btn) btn.disabled = false;
+    save();
+  }));
+  const bw = $('#btnWeave');
+  if (bw) bw.addEventListener('click', () => {
+    if (!S.firstFiber) return;
+    AudioKit.click();
+    runSequence({
+      title: '一打袜子',
+      kicker: '秦记织袜厂 · 上机',
+      lead: '机器转起来，丝从纱架上一根根退下来。',
+      items: [
+        { label: '整经', note: '把丝按顺序排好', ok: true, delay: 620 },
+        { label: '织造', note: '一打，十二双', ok: true, delay: 820 },
+        { label: '整理与包装', note: '蒸汽定型，叠好', ok: true, delay: 620 }
+      ],
+      finalNote: '一打袜子，没有一根断头。',
+      onEnd: () => {
+        setFlag('firstOrderDone');
+        S.firstFiber = S.firstFiber || 'silk';
+        save();
+        render();
+        setTimeout(() => {
+          say([
+            { who: '秦掌柜', role: '织袜厂', text: '好，一打。你挑的这批丝，织起来顺手。' },
+            { who: '秦掌柜', role: '织袜厂', text: '可这丝，说到底还是地里长的、木头里化的。蚕一年只忙一季，木浆要看林子。' },
+            { who: '秦掌柜', role: '织袜厂', text: '研究室的林先生送来一包东西，说这也能做成丝。你去看看——要是成了，明年夏天就不用看蚕的脸色了。' }
+          ], () => {
+            S.unlocked.lab = true;
+            S.act = Math.max(S.act, 2);
+            S.loc = 'lab';
+            S.bench = null;
+            S.resin = { monomer: 'ester', dp: 2 };
+            render();
+            setTimeout(labIntro, 380);
+          });
+        }, 200);
+      }
+    });
+  });
+  const gl = $('#btnGoLab');
+  if (gl) gl.addEventListener('click', () => { S.loc = 'lab'; goLoc('lab'); });
+  const bm = $('#btnMap');
+  if (bm) bm.addEventListener('click', () => openMapSheet(false));
+  const bme2 = $('#btnMapEarly');
+  if (bme2) bme2.addEventListener('click', () => openMapSheet(false));
+  const bme = $('#btnMapEnd');
+  if (bme) bme.addEventListener('click', () => openMapSheet(true));
+  const bfw = $('#btnFinalWeave');
+  if (bfw) bfw.addEventListener('click', () => startFinalWeave());
+}
+function goLoc(loc) {
+  S.loc = loc;
+  save();
+  render();
+  if (loc === 'lab') setTimeout(labIntro, 300);
+  if (loc === 'pilot') setTimeout(pilotIntro, 300);
+}
+
+/* ---------------- lab scene ---------------- */
+function labIntro() {
+  if (dlg.active || hasFlag('labIntroDone')) return;
+  setFlag('labIntroDone'); save();
+  say([
+    { who: '林研究员', role: '研究室', text: '秦掌柜说，你们想要一种不靠蚕的丝。这是我从一份国外的聚酯样品里分出来的切片。链不算长，但也许还能接。' },
+    { who: '林研究员', role: '研究室', text: '炉子还热。拿玻璃棒按住热料，慢慢往下拖。别急，快了就断。' },
+    { who: '林研究员', role: '研究室', text: '一根拉出来之后，等它凉。凉了还能再拉一次——同一根丝，手感会不一样。' }
+  ]);
+}
+function labHTML() {
+  const m = MONO[S.resin.monomer], d = DPL[S.resin.dp];
+  const art = '<div class="scene-art">' + artLab() +
+    '<div class="caption"><div class="t">研究室</div><div class="s">傍晚 · 炉子还热</div></div></div>';
+  return art +
+    '<div class="row between" style="margin-bottom:10px">' +
+      '<div class="row" style="gap:6px"><span class="chip amber">' + m.name + '</span><span class="chip">' + d.name + '</span></div>' +
+      '<button class="btn small ghost" id="btnReactor">反应釜</button>' +
+    '</div>' +
+    '<div class="bench">' +
+      '<canvas id="drawCanvas" aria-label="拉丝台"></canvas>' +
+      '<div class="tag">拉丝台</div>' +
+      '<div class="readout" id="benchReadout"><b id="roRatio">×1.00</b><span id="roDenier">140 d</span></div>' +
+      '<div class="hint" id="benchHint">按住热料，慢慢向下拖</div>' +
+    '</div>' +
+    '<div id="labPanel">' + labPanelHTML() + '</div>';
+}
+function labPanelHTML() {
+  if (!S.bench || !S.bench.sample) {
+    const b = (typeof bench !== 'undefined') ? bench : null;
+    if (b && b.phase === 'cool') {
+      return '<div class="card"><div class="eyebrow">丝已成形 · 还没冷拉</div>' +
+        '<h3>让它就这么成丝吗？</h3>' +
+        '<p>热拉 ×' + b.hotRatio.toFixed(2) + '，约 ' + Math.round(140 / Math.max(1, b.hotRatio)) + ' d。' +
+        '现在按住丝的下端再拉一次，链会顺着方向排好，同一根丝会更强。</p>' +
+        '<button class="btn amber wide" data-lab="finish">就这样成丝（不冷拉）</button>' +
+        '<p class="small muted" style="margin-top:8px">也可以直接在拉丝台上，按住丝的下端往下拖。</p></div>';
+    }
+    if (b && b.phase === 'cooling') {
+      return '<div class="card"><div class="eyebrow">冷却</div><p class="small">丝在空气里变凉、变白。等它凉透，再决定要不要拉第二次。</p></div>';
+    }
+    return '<div class="card"><div class="eyebrow">工作台</div><h3>一袋聚酯切片</h3>' +
+      '<p>按住拉丝台中央那团热料，慢慢往下拖。拖得越远，丝越细；拖得太急，它会断。</p>' +
+      '<p class="small muted">拉出来以后先别急着送走。同一根丝，凉了还能再拉一次。</p></div>';
+  }
+  const s = S.bench.sample;
+  const checks = benchChecks(s);
+  const passed = checks.every(c => c.ok);
+  let h = '<div class="sample">' +
+    '<div class="hd"><div><h4>' + sampleName(s) + '</h4><div class="sub">' + sampleSub(s) + '</div></div><span class="chip teal">实验台样品</span></div>' +
+    statsHTML(s, ['strength', 'heat', 'denier', 'elong']) +
+    '</div>';
+  if (s.cold <= 1.02) {
+    h += '<div class="card tight" style="margin-top:10px;background:#fff7ea"><p class="small"><b>这根丝没有冷拉。</b> 它的强度很可能不够。再聚合一釜，拉出来以后等它凉，按住下端再拉一次。</p></div>';
+  }
+  h += '<div class="btn-group" style="margin-top:10px">' +
+    '<button class="btn ghost" data-lab="compare">并排对比</button>' +
+    '<button class="btn ghost" data-lab="boil">沸水测试</button>' +
+    '</div>' +
+    '<div class="btn-group" style="margin-top:8px">' +
+    '<button class="btn ' + (passed ? 'amber' : 'ghost') + '" data-lab="loom">送去织坊</button>' +
+    '<button class="btn ghost" data-lab="reactor">新的反应釜</button>' +
+    '</div>';
+  if (S.unlocked.pilot) {
+    h += '<button class="btn teal wide" style="margin-top:10px" data-lab="pilot">去中试车间</button>';
+  }
+  if (S.flags.heatFail && !checkHeat(s)) {
+    h += '<div class="card tight" style="margin-top:12px;background:#fff7ea"><p class="small"><b>链本身怕水。</b> 沸水不会因为你拉得好就不煮。也许该换一种链：二元胺 + 二元酸，缩出来的聚酰胺，链与链之间能互相抓住。</p>' +
+      (s.monomer === 'ester' ? '<button class="btn small amber" data-lab="reactor" style="margin-top:8px">去换一种链</button>' : '') + '</div>';
+  }
+  return h;
+}
+function scrollToPanel() {
+  const st = $('#stage'), p = $('#labPanel');
+  if (!st || !p) return;
+  const r1 = st.getBoundingClientRect(), r2 = p.getBoundingClientRect();
+  st.scrollTo({ top: st.scrollTop + (r2.top - r1.top) - 8, behavior: 'smooth' });
+}
+function refreshLabPanel() {
+  const p = $('#labPanel');
+  if (!p) return;
+  p.innerHTML = labPanelHTML();
+  bindLabPanel();
+  if (bench) bench.updateHint();
+}
+function bindLabPanel() {
+  $$('#labPanel [data-lab]').forEach(b => b.addEventListener('click', () => {
+    AudioKit.click();
+    const a = b.dataset.lab;
+    if (a === 'compare') compareSheet();
+    if (a === 'boil') openBoil(S.bench.sample);
+    if (a === 'loom') sendBenchToLoom();
+    if (a === 'pilot') goLoc('pilot');
+    if (a === 'reactor') openReactor();
+    if (a === 'finish' && bench) bench.forceFinish();
+  }));
+}
+function finishBench(hot, cold, steady) {
+  const s = makeSample(S.resin.monomer, S.resin.dp, hot, cold, steady);
+  const twin = makeSample(S.resin.monomer, S.resin.dp, hot, 1, steady);
+  S.seq -= 1;
+  S.bench = { sample: s, twin, hot, cold, steady };
+  S.experiments += 1;
+  S.act = Math.max(S.act, 2);
+  addSample(s);
+  setFlag('drawnOnce');
+  save();
+  grantAch('first_thread');
+  grantNote('glassrod');
+  if (steady > 0.82) grantAch('steady_hand');
+  refreshLabPanel();
+  updateHUD();
+  AudioKit.ok();
+  setTimeout(scrollToPanel, 140);
+  if (cold <= 1.01) {
+    setTimeout(() => toast('这根丝没有冷拉。可以对比一下，再看看要不要拉第二次。'), 700);
+  }
+}
+
+/* ---------------- compare & history ---------------- */
+function compareSheet() {
+  if (!S.bench) return;
+  const { sample: s, twin, hot, cold } = S.bench;
+  const load1 = (twin.strength * 0.09).toFixed(1);
+  const load2 = (s.strength * 0.09).toFixed(1);
+  const weights = strength => Array.from({ length: clamp(Math.round(strength / 13), 2, 6) }, (_, i) =>
+    '<s style="bottom:' + (26 + i * 16) + 'px;animation-delay:' + (0.1 + i * 0.09) + 's"></s>').join('');
+  const body =
+    '<p class="small muted">同一批料，同一个炉温。只差一道冷拉。</p>' +
+    '<div class="cmp">' +
+      '<div class="cmp-side"><div class="lab">对照 · 未冷拉</div><div class="thread">' + weights(twin.strength) + '<i></i></div>' +
+      '<div class="load">' + load1 + ' kg</div><small>链是乱的，一拉就滑开</small></div>' +
+      '<div class="cmp-side"><div class="lab">你的丝 · 冷拉 ×' + cold.toFixed(2) + '</div><div class="thread strong">' + weights(s.strength) + '<i></i></div>' +
+      '<div class="load">' + load2 + ' kg</div><small>链顺着轴向排好，力由主链分担</small></div>' +
+    '</div>' +
+    '<div class="cmp-note">两根丝的化学组成一模一样，连起来时也一样。差别只在拉过之后，链朝哪儿排。' +
+    '这就是“加工也决定性能”：不是所有性质都写在配方里。</div>';
+  openSheet({
+    title: '同一批料，两根丝', kicker: '并排拉伸', body,
+    actions: [
+      { label: '为什么拉一拉就变强？', cls: 'amber', onClick: () => { closeSheet(); setTimeout(predictionSheet, 160); } },
+      { label: '收起', cls: 'ghost', onClick: closeSheet }
+    ]
+  });
+}
+function predictionSheet() {
+  openSheet({
+    title: '先押一个判断', kicker: '1920 · 长链之争',
+    body: '<p>那时候，很多人相信橡胶是许多小分子靠双键之间的作用聚成的一团。</p>' +
+      '<p>如果真是这样，把双键氢化掉、破坏这种聚集，橡胶应该会怎样？</p>',
+    closable: false,
+    actions: [
+      { label: 'A. 散成小分子，性质大变', cls: 'ghost', onClick: () => revealPrediction(0) },
+      { label: 'B. 还是差不多的橡胶', cls: 'ghost', onClick: () => revealPrediction(1) },
+      { label: 'C. 变成一种更硬的塑料', cls: 'ghost', onClick: () => revealPrediction(2) }
+    ]
+  });
+}
+function revealPrediction(pick) {
+  const ok = pick === 1;
+  grantNote('staudinger');
+  grantNote('hydrogen');
+  if (ok) grantAch('predicted');
+  openSheet({
+    title: ok ? '你押对了' : '史实走了另一条路', kicker: '1922 · 施陶丁格的氢化实验',
+    body: '<p>' + (ok
+      ? '施陶丁格氢化橡胶后，发现它仍然保留着类似的性质。如果橡胶只是小分子聚成的一团，破坏双键应该会让它散掉。'
+      : '施陶丁格氢化橡胶后，发现它仍然保留着类似的性质。一个本以为会散掉的聚集体，没有散。') +
+      '</p><p>这个结果削弱了“聚集体”解释，支持了长链图像——但争论又持续了很多年。真正能说服人的，不只是这一个实验，还有黏度、渗透压、X 射线衍射等一连串证据。</p>' +
+      '<div class="hr"></div><p class="small muted">你手里那根丝为什么拉一拉就变强？因为里面确实有很长的链。冷拉让链沿轴向排好，力就能沿着主链传下去。</p>',
+    actions: [
+      { label: '记进笔记本', cls: 'primary', onClick: () => { closeSheet(); refreshLabPanel(); } },
+      { label: '去读笔记', cls: 'ghost', onClick: () => { closeSheet(); openNotes(); } }
+    ]
+  });
+  AudioKit.ok();
+}
+function openBoil(sample) {
+  if (!sample) return;
+  const ok = checkHeat(sample);
+  openSheet({
+    title: '沸水测试', kicker: '精练缸 · 100°C',
+    body: '<div class="center"><div class="beaker" id="beaker"><div class="water"></div><div class="bubbles"><i style="left:24%;bottom:20%"></i><i style="left:52%;bottom:26%;animation-delay:.5s"></i><i style="left:70%;bottom:18%;animation-delay:1s"></i></div><div class="fiber"></div><div class="steam"></div></div>' +
+      '<p class="small muted" id="boilText">水开了。把丝放进去，煮五分钟。</p></div>',
+    actions: [{ label: '知道了', cls: 'primary', onClick: closeSheet }]
+  });
+  setTimeout(() => {
+    const bk = $('#beaker'), tx = $('#boilText');
+    if (!bk || !tx) return;
+    if (ok) {
+      tx.textContent = '丝没有明显变形。水没把它拆开。';
+      AudioKit.ok();
+    } else {
+      bk.classList.add('shrink');
+      tx.innerHTML = '<b>丝缩了。</b>像一根受惊的弹簧。沸水一过，它保不住原来的长度和形状。';
+      AudioKit.fail();
+      grantNote('boil');
+      setFlag('heatFail');
+      save();
+      refreshLabPanel();
+      setTimeout(scrollToPanel, 250);
+    }
+  }, 1500);
+}
+
+
+/* ---------------- loom from bench ---------------- */
+function sendBenchToLoom() {
+  if (!S.bench || !S.bench.sample) return;
+  const s = S.bench.sample;
+  const checks = benchChecks(s);
+  runSequence({
+    title: '把丝送上织机', kicker: '秦记织袜厂',
+    lead: '秦掌柜把这根丝接上导纱器，脚踩下去。',
+    items: checks.map(c => ({ label: c.head + ' · ' + c.label, ok: c.ok, msg: c.msg, delay: 760 })),
+    finalNote: '一根丝，从导纱器走到织针，没有断。',
+    onEnd: (failed) => {
+      if (!failed) {
+        S.unlocked.pilot = true;
+        S.act = Math.max(S.act, 4);
+        save();
+        setTimeout(() => say([
+          { who: '秦掌柜', role: '织袜厂', text: '一根，可以。' },
+          { who: '秦掌柜', role: '织袜厂', text: '可我要的不是一根，是一卷。五千米，粗细一样，一根断头都不能有。' },
+          { who: '阿岚', role: '中试车间', text: '试验台上拉一根，和车间里跑一卷，是两回事。来中试车间。' }
+        ], () => {
+          S.loc = 'pilot';
+          save();
+          render();
+          setTimeout(pilotIntro, 320);
+        }), 200);
+        return;
+      }
+      const bad = checks.find(c => !c.ok);
+      if (bad.key === 'heat') {
+        setFlag('heatFail');
+        grantNote('boil');
+        save(); render();
+        setTimeout(scrollToPanel, 200);
+        setTimeout(() => say([
+          { who: '秦掌柜', role: '织袜厂', text: '织倒没问题。可这袜子一下精练锅，就缩成给娃娃穿的了。' },
+          { who: '林研究员', role: '研究室', text: '不是手艺的问题。这条链本身怕水。换一种链试试——二元胺和二元酸缩出来的聚酰胺。' }
+        ]), 200);
+      } else if (bad.key === 'strength') {
+        setTimeout(() => say([
+          { who: '秦掌柜', role: '织袜厂', text: '织到一半，断了。' },
+          { who: '林研究员', role: '研究室', text: '两个方向：让缩聚更充分，链更长；或者拉完再冷拉一次，让链排齐。' }
+        ]), 200);
+      } else if (bad.key === 'denier') {
+        setTimeout(() => say([
+          { who: '秦掌柜', role: '织袜厂', text: '太粗了，针舌带不动。' },
+          { who: '林研究员', role: '研究室', text: '拉得再远一点。丝越细，同样一根能承受的应力反而越集中。' }
+        ]), 200);
+      } else {
+        setTimeout(() => say([
+          { who: '秦掌柜', role: '织袜厂', text: '太脆，一上机就崩。' },
+          { who: '林研究员', role: '研究室', text: '拉得太狠了。少拉一点，或者把链做长些，让伸长留一点余地。' }
+        ]), 200);
+      }
+    }
+  });
+}
+
+/* ---------------- reactor ---------------- */
+function openReactor() {
+  if (dlg.active) return;
+  let m = S.resin.monomer, dp = S.resin.dp;
+  const body =
+    '<p class="small muted">一次只改一个条件——这样下一根丝和上一根才有得比。</p>' +
+    '<div class="optgrid" id="monoGrid">' +
+      '<button class="opt' + (m === 'ester' ? ' chosen' : '') + '" data-m="ester"><b>聚酯</b><span>二元酸 + 二元醇</span><small>链之间是酯键。便宜、好纺，怕沸水。</small></button>' +
+      '<button class="opt' + (m === 'amide' ? ' chosen' : '') + '" data-m="amide"><b>聚酰胺</b><span>二元酸 + 二元胺</span><small>链之间是酰胺键。链与链能互相抓住。</small></button>' +
+    '</div>' +
+    '<div class="hr"></div>' +
+    '<div class="optgrid threes" id="dpGrid">' +
+      DPL.map((d, i) => '<button class="opt' + (dp === i ? ' chosen' : '') + '" data-dp="' + i + '"><b>' + d.name + '</b><small>' + d.note + '</small></button>').join('') +
+    '</div>' +
+    '<p class="small" style="margin-top:12px" id="reactorNote"></p>';
+  const root = openSheet({
+    title: '反应釜', kicker: '投料 · 缩聚', body,
+    actions: [
+      { label: '开始缩聚', cls: 'primary', onClick: () => {
+          closeSheet();
+          runSequence({
+            title: '一釜新的料', kicker: '升温 · 抽真空',
+            items: [
+              { label: '投料 · 按比例配好', ok: true, delay: 620 },
+              { label: '升温 · 抽走缩合副产物', ok: true, delay: 900 },
+              { label: '出料 · 冷却成切片', ok: true, delay: 620 }
+            ],
+            finalNote: '一釜新的树脂。趁热，拉一根试试。',
+            onEnd: () => {
+              S.resin = { monomer: m, dp };
+              S.bench = null;
+              S.experiments += 1;
+              if (m === 'amide') setFlag('amideOnce');
+              save();
+              render();
+              if (m === 'amide' && !hasFlag('amideTold')) {
+                setFlag('amideTold'); save();
+                grantNote('nylon');
+                setTimeout(() => say([
+                  { who: '林研究员', role: '研究室', text: '己二酸和己二胺，先成盐，再缩聚。链之间能互相抓住——这一次，也许不怕沸水。' },
+                  { who: '林研究员', role: '研究室', text: '不过链要够长，拉要拉到位。换了一种链，不等于一次就能成。' }
+                ]), 380);
+              }
+            }
+          });
+        }
+      },
+      { label: '取消', cls: 'ghost', onClick: closeSheet }
+    ]
+  });
+  const updateNote = () => {
+    const note = $('#reactorNote');
+    if (!note) return;
+    note.innerHTML = m === 'ester'
+      ? '<b>' + MONO.ester.name + '</b> · ' + MONO.ester.desc + (S.flags.heatFail ? ' 上次沸水测试的问题，大概率不在手艺。' : '')
+      : '<b>' + MONO.amide.name + '</b> · ' + MONO.amide.desc;
+  };
+  $$('#monoGrid .opt', root).forEach(b => b.addEventListener('click', () => {
+    m = b.dataset.m;
+    $$('#monoGrid .opt', root).forEach(x => x.classList.toggle('chosen', x === b));
+    AudioKit.click(); updateNote();
+  }));
+  $$('#dpGrid .opt', root).forEach(b => b.addEventListener('click', () => {
+    dp = +b.dataset.dp;
+    $$('#dpGrid .opt', root).forEach(x => x.classList.toggle('chosen', x === b));
+    AudioKit.click();
+  }));
+  updateNote();
+}
+
+/* ---------------- bench drawing ---------------- */
+class DrawBench {
+  constructor(canvas, opts) {
+    opts = opts || {};
+    this.cv = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.phase = opts.phase || 'ready';
+    this.hotRatio = opts.hotRatio || 1;
+    this.coldRatio = opts.sample && opts.sample.cold ? opts.sample.cold : 1;
+    this.ratio = opts.phase === 'done' && opts.sample ? opts.sample.total : this.hotRatio;
+    this.doneSample = opts.sample || null;
+    this.steady = opts.sample ? opts.sample.steady : 0.78;
+    this.onChange = opts.onChange || function () {};
+    this.onFinish = opts.onFinish || function () {};
+    this.drawing = null;
+    this.grabY = 0; this.startRatio = 1;
+    this.lastY = 0; this.lastT = 0;
+    this.vs = [];
+    this.pointerY = 0;
+    this.t = 0; this.lastFrame = 0;
+    this.brokenAt = 0;
+    this.w = 0; this.h = 0; this.dpr = 1;
+    this.down = this.down.bind(this);
+    this.move = this.move.bind(this);
+    this.up = this.up.bind(this);
+    this.loop = this.loop.bind(this);
+    this.resize = this.resize.bind(this);
+    this.cv.addEventListener('pointerdown', this.down);
+    this.cv.addEventListener('pointermove', this.move);
+    this.cv.addEventListener('pointerup', this.up);
+    this.cv.addEventListener('pointercancel', this.up);
+    this.ro = null;
+    if (window.ResizeObserver) { this.ro = new ResizeObserver(this.resize); this.ro.observe(this.cv); }
+    window.addEventListener('resize', this.resize);
+    this.resize();
+    this.updateHint();
+    this.raf = requestAnimationFrame(this.loop);
+  }
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    if (this.ro) this.ro.disconnect();
+    window.removeEventListener('resize', this.resize);
+    this.cv.removeEventListener('pointerdown', this.down);
+    this.cv.removeEventListener('pointermove', this.move);
+    this.cv.removeEventListener('pointerup', this.up);
+    this.cv.removeEventListener('pointercancel', this.up);
+  }
+  resize() {
+    const r = this.cv.getBoundingClientRect();
+    if (!r.width) return;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    this.w = r.width; this.h = r.height;
+    this.cv.width = Math.round(r.width * this.dpr);
+    this.cv.height = Math.round(r.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+  pos(e) {
+    const r = this.cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  lenFor(ratio) { return this.h * (0.075 + 0.112 * Math.min(ratio, 6.2)); }
+  filamentLen() {
+    const h = this.h;
+    if (this.phase === 'done') {
+      return 12 + (this.hotRatio - 1) * h * 0.165 + this.hotRatio * (this.coldRatio - 1) * h * 0.085;
+    }
+    if (this.drawing === 'cold') {
+      return 12 + (this.hotRatio - 1) * h * 0.165 + Math.max(0, this.ratio - this.hotRatio) * h * 0.085;
+    }
+    return 12 + (this.ratio - 1) * h * 0.165;
+  }
+  down(e) {
+    if (this.phase === 'done' || this.phase === 'broken' || this.drawing) return;
+    const p = this.pos(e);
+    if (this.phase === 'ready') {
+      this.drawing = 'hot'; this.grabY = p.y; this.ratio = 1; this.startRatio = 1; this.vs = [];
+    } else if (this.phase === 'cool') {
+      this.drawing = 'cold'; this.grabY = p.y; this.ratio = this.hotRatio; this.startRatio = this.hotRatio; this.vs = [];
+    } else return;
+    this.pointerY = p.y; this.lastY = p.y; this.lastT = e.timeStamp;
+    try { this.cv.setPointerCapture(e.pointerId); } catch (err) {}
+    if (AudioKit.on) AudioKit.tone(320, 0.08, 'sine', 0.02);
+    e.preventDefault();
+  }
+  move(e) {
+    if (!this.drawing) return;
+    const p = this.pos(e); const y = p.y;
+    const dy = y - this.grabY;
+    if (this.drawing === 'hot') this.ratio = clamp(1 + dy / (this.h * 0.165), 1, 3);
+    else this.ratio = clamp(this.hotRatio + dy / (this.h * 0.085), this.hotRatio, 6);
+    this.pointerY = y;
+    const dt = Math.max(1, e.timeStamp - this.lastT);
+    const v = Math.abs(y - this.lastY) / dt * 1000;
+    if (v > 25) this.vs.push(v);
+    this.lastY = y; this.lastT = e.timeStamp;
+    if (v > 1450 && this.ratio > this.startRatio + 0.2) this.snap();
+    e.preventDefault();
+  }
+  up(e) {
+    if (!this.drawing) return;
+    const mode = this.drawing;
+    this.drawing = null;
+    if (mode === 'hot') {
+      if (this.ratio < 1.25) {
+        toast('太短了，只拉出一小截。再往下拖一点。');
+        this.ratio = 1; this.phase = 'ready'; this.onChange(); this.updateHint(); return;
+      }
+      this.hotRatio = +this.ratio.toFixed(2);
+      this.coldRatio = 1;
+      this.steady = this.calcSteady();
+      this.phase = 'cooling';
+      this.ratio = this.hotRatio;
+      this.onChange(); this.updateHint();
+      setTimeout(() => {
+        if (this.phase === 'cooling') { this.phase = 'cool'; this.updateHint(); this.onChange(); }
+      }, 950);
+    } else if (mode === 'cold') {
+      if (this.ratio > this.hotRatio + 0.12) {
+        this.coldRatio = +(this.ratio / this.hotRatio).toFixed(2);
+        this.finish();
+      } else {
+        this.ratio = this.hotRatio;
+        toast('这次没拉动。再往下拖一点，或者就这样送去织坊。');
+      }
+    }
+    this.updateHint();
+  }
+  calcSteady() {
+    if (this.vs.length < 3) return 0.72;
+    const arr = this.vs.slice().sort((a, b) => a - b);
+    const trim = Math.floor(arr.length * 0.15);
+    const use = arr.slice(trim, arr.length - trim);
+    const mean = use.reduce((a, b) => a + b, 0) / use.length;
+    const sd = Math.sqrt(use.reduce((a, b) => a + (b - mean) * (b - mean), 0) / use.length);
+    const cv = sd / Math.max(1, mean);
+    return clamp(1 - cv * 0.72, 0.5, 0.97);
+  }
+  snap() {
+    if (this.phase === 'broken') return;
+    this.snapFrom = this.drawing;
+    this.brokenAt = performance.now();
+    this.phase = 'broken';
+    this.drawing = null;
+    this.vs = [];
+    AudioKit.snap();
+    if (navigator.vibrate) navigator.vibrate(45);
+    toast('丝断了。拉得太急——手指慢一点。');
+    this.updateHint();
+    setTimeout(() => {
+      if (this.phase !== 'broken') return;
+      if (this.snapFrom === 'hot') { this.phase = 'ready'; this.ratio = 1; }
+      else { this.phase = 'cool'; this.ratio = this.hotRatio; }
+      this.updateHint();
+      this.onChange();
+    }, 1100);
+  }
+  forceFinish() {
+    if (this.phase !== 'cool') return;
+    this.coldRatio = 1;
+    this.finish();
+  }
+  finish() {
+    this.phase = 'done';
+    this.ratio = +(this.hotRatio * this.coldRatio).toFixed(2);
+    this.updateHint();
+    this.onFinish(this.hotRatio, this.coldRatio, this.steady);
+  }
+  updateHint() {
+    const el = document.getElementById('benchHint');
+    if (!el) return;
+    const map = {
+      ready: '按住热料，慢慢向下拖',
+      cooling: '丝在空气里变凉、变白……',
+      cool: '凉了。按住丝的下端，再拉一次',
+      done: '这根丝拉好了。下面可以对比、煮练、送去织坊',
+      broken: '断了。松手，慢一点再来'
+    };
+    el.textContent = map[this.phase] || '';
+    el.classList.toggle('hide', this.phase === 'done');
+  }
+  loop(now) {
+    this.raf = requestAnimationFrame(this.loop);
+    if (now - this.lastFrame < 32) return;
+    this.lastFrame = now;
+    this.t = now;
+    this.draw(now);
+    this.updateReadout();
+  }
+  updateReadout() {
+    const r = document.getElementById('roRatio');
+    const d = document.getElementById('roDenier');
+    if (!r || !d) return;
+    const ratio = this.phase === 'done' ? this.ratio : this.ratio;
+    r.textContent = '×' + ratio.toFixed(2);
+    d.textContent = Math.round(140 / Math.max(1, ratio)) + ' d';
+  }
+  draw(now) {
+    const ctx = this.ctx, w = this.w, h = this.h;
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#15232a'); bg.addColorStop(0.55, '#101b21'); bg.addColorStop(1, '#0a1115');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    // grid
+    ctx.strokeStyle = 'rgba(150,190,190,0.05)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 34) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const nx = w / 2, ny = h * 0.135;
+    const hot = this.phase === 'ready' || this.drawing === 'hot' || this.phase === 'cooling' || this.phase === 'broken';
+    // heat glow
+    if (this.phase === 'ready' || this.drawing === 'hot') {
+      const pulse = 0.55 + 0.25 * Math.sin(now / 380);
+      const g = ctx.createRadialGradient(nx, ny + 12, 2, nx, ny + 12, 90);
+      g.addColorStop(0, 'rgba(255,170,80,' + (0.5 * pulse) + ')');
+      g.addColorStop(0.45, 'rgba(230,120,40,0.14)');
+      g.addColorStop(1, 'rgba(230,120,40,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h * 0.7);
+    }
+    // nozzle
+    ctx.save();
+    ctx.translate(nx, ny);
+    const ng = ctx.createLinearGradient(-12, -40, 12, 8);
+    ng.addColorStop(0, 'rgba(200,230,235,0.28)');
+    ng.addColorStop(0.5, 'rgba(160,200,210,0.16)');
+    ng.addColorStop(1, 'rgba(120,160,175,0.34)');
+    ctx.fillStyle = ng;
+    ctx.beginPath();
+    ctx.moveTo(-13, -h * 0.10);
+    ctx.lineTo(13, -h * 0.10);
+    ctx.lineTo(7, 0);
+    ctx.lineTo(-7, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(190,225,230,0.35)'; ctx.stroke();
+    ctx.fillStyle = 'rgba(230,200,160,0.18)';
+    ctx.fillRect(-13, -h * 0.108, 26, 8);
+    ctx.restore();
+    // blob
+    if (this.phase !== 'done') {
+      const br = 9 + Math.sin(now / 300) * 0.8;
+      const bg2 = ctx.createRadialGradient(nx - 2, ny + 10, 1, nx, ny + 12, br * 2.6);
+      bg2.addColorStop(0, hot ? '#fff0c8' : '#e7d6bb');
+      bg2.addColorStop(0.35, hot ? '#ffb055' : '#cdb693');
+      bg2.addColorStop(1, hot ? 'rgba(200,90,20,0)' : 'rgba(150,130,100,0)');
+      ctx.fillStyle = bg2;
+      ctx.beginPath(); ctx.arc(nx, ny + 12, br * 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hot ? '#ffcf8a' : '#e9dcc4';
+      ctx.beginPath(); ctx.arc(nx, ny + 11, br * 0.75, 0, Math.PI * 2); ctx.fill();
+    }
+    // filament
+    const tip = this.drawing ? clamp(this.pointerY, ny + 26, h - 26) : ny + 14 + this.filamentLen();
+    const sway = Math.sin(now / 640) * (this.ratio > 1.2 ? 3.2 : 1.2);
+    const ratioNow = this.ratio;
+    const wBot = Math.max(1.1, 5.4 / Math.pow(ratioNow, 0.62));
+    const grad = ctx.createLinearGradient(nx, ny, nx, tip);
+    if (hot && this.phase !== 'cooling') {
+      grad.addColorStop(0, '#ffd9a0'); grad.addColorStop(0.5, '#f6b86a'); grad.addColorStop(1, '#e9a45a');
+    } else {
+      grad.addColorStop(0, '#f4e7cf'); grad.addColorStop(1, '#cdb894');
+    }
+    ctx.beginPath();
+    ctx.moveTo(nx - 4.6, ny + 8);
+    ctx.quadraticCurveTo(nx - wBot / 2 + sway * 0.5, (ny + tip) / 2, nx - wBot / 2 + sway, tip);
+    ctx.lineTo(nx + wBot / 2 + sway, tip);
+    ctx.quadraticCurveTo(nx + wBot / 2 + sway * 0.5, (ny + tip) / 2, nx + 4.6, ny + 8);
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.moveTo(nx - 1.6, ny + 10);
+    ctx.quadraticCurveTo(nx - 1 + sway * 0.5, (ny + tip) / 2, nx - 0.4 + sway, tip - 2); ctx.stroke();
+    // broken mark
+    if (this.phase === 'broken') {
+      const bt = ny + 14 + this.filamentLen() * 0.55;
+      ctx.strokeStyle = '#ff9a7a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(nx - 9, bt - 7); ctx.lineTo(nx + 9, bt + 7); ctx.stroke();
+    }
+    // handle when cool
+    if (this.phase === 'cool' && !this.drawing) {
+      const hy = ny + 14 + this.filamentLen();
+      ctx.strokeStyle = 'rgba(255,220,170,' + (0.55 + 0.3 * Math.sin(now / 350)) + ')';
+      ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(nx, hy, 13, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#ffd9a0';
+      ctx.beginPath(); ctx.arc(nx, hy, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    // glass rod while drawing
+    if (this.drawing) {
+      const py = clamp(this.pointerY, ny + 26, h - 30);
+      ctx.save();
+      ctx.translate(nx + sway, py);
+      ctx.rotate(-0.32);
+      const rg = ctx.createLinearGradient(-38, -3, 12, 3);
+      rg.addColorStop(0, 'rgba(220,240,245,0.5)');
+      rg.addColorStop(0.5, 'rgba(180,215,225,0.2)');
+      rg.addColorStop(1, 'rgba(220,240,245,0.55)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(-40, -2.6, 46, 5.2, 2.6) : ctx.rect(-40, -2.6, 46, 5.2);
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(8, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // table shadow
+    const tg = ctx.createLinearGradient(0, h * 0.8, 0, h);
+    tg.addColorStop(0, 'rgba(0,0,0,0)'); tg.addColorStop(1, 'rgba(0,0,0,0.35)');
+    ctx.fillStyle = tg; ctx.fillRect(0, h * 0.8, w, h * 0.2);
+  }
+}
+
+/* ---------------- pilot scene ---------------- */
+let pilotTimer = null;
+function ensureTuning() {
+  const s = S.bench && S.bench.sample;
+  if (!s) return null;
+  if (!S.tuning || S.tuning.req !== s.total) {
+    S.tuning = { draw: 26, wind: 27, fault: false, faultDone: false, roller: 0, req: s.total, trace: [] };
+  }
+  if (!S.tuning.trace) S.tuning.trace = [];
+  return S.tuning;
+}
+function pilotIntro() {
+  if (dlg.active || hasFlag('pilotIntroDone')) return;
+  setFlag('pilotIntroDone'); save();
+  say([
+    { who: '阿岚', role: '中试车间', text: '试验台上拉一根，和车间里跑一卷，是两回事。' },
+    { who: '阿岚', role: '中试车间', text: '喂入辊我定在 12 米/分。牵伸辊和卷绕，你来调。这卷丝的取向，得跟你在实验台上拉的那根一样。' },
+    { who: '阿岚', role: '中试车间', text: '调对了，丝会自己安静下来。调不对，它会在辊子上跳。' }
+  ]);
+}
+function pilotHTML() {
+  const s = S.bench && S.bench.sample;
+  const art = '<div class="scene-art">' + artPilot() +
+    '<div class="caption"><div class="t">中试车间</div></div></div>';
+  if (!s) {
+    return art + '<div class="card"><h3>车间里没有待加工的丝</h3><p>先回研究室，做一根经得起沸水的丝。</p>' +
+      '<button class="btn primary" id="btnBackLab">回研究室</button></div>';
+  }
+  const t = ensureTuning();
+  const target = t.req;
+  const body =
+    '<div class="pilot-panel">' +
+      '<div class="row between"><span class="chip night">喂入 12 m/min</span><span class="chip night">实验台牵伸 ×' + target.toFixed(2) + '</span></div>' +
+      '<div class="rollers" id="rollers">' +
+        '<div class="roller-wrap" data-r="0"><div class="roller"></div><div class="rl">喂入辊</div></div>' +
+        '<div class="roller-wrap" data-r="1"><div class="roller"></div><div class="rl">牵伸辊</div></div>' +
+        '<div class="roller-wrap" data-r="2"><div class="roller"></div><div class="rl">卷绕辊</div></div>' +
+        '<div class="thread-path"></div>' +
+      '</div>' +
+      '<div class="ctl"><div class="lab"><span>牵伸辊速</span><b><span id="vDraw">' + t.draw + '</span> m/min</b></div>' +
+        '<input type="range" id="ctlDraw" min="20" max="80" step="1" value="' + t.draw + '"></div>' +
+      '<div class="ctl"><div class="lab"><span>卷绕辊速</span><b><span id="vWind">' + t.wind + '</span> m/min</b></div>' +
+        '<input type="range" id="ctlWind" min="20" max="90" step="1" value="' + t.wind + '"></div>' +
+      '<div class="readout-row">' +
+        '<div class="r"><span>牵伸比</span><b id="roRatio2">×2.17</b></div>' +
+        '<div class="r" id="roFluctBox"><span>丝径波动</span><b id="roFluct">—</b></div>' +
+        '<div class="r"><span>状态</span><b id="roState" style="font-size:12px">在跑</b></div>' +
+      '</div>' +
+      '<canvas class="gauge" id="gauge" aria-label="丝径波动"></canvas>' +
+      '<div class="gauge-legend"><span>丝径波动 · 实时</span><span>绿带 = 可接受范围</span></div>' +
+    '</div>' +
+    '<button class="btn amber wide" id="btnSetCone" disabled>定型这一卷</button>' +
+    '<p class="art-note">牵伸比 = 牵伸辊速 ÷ 喂入辊速。先让它接近实验台上的数值，再看卷绕是不是略快于牵伸。波动降下来，再找那根发抖的辊。</p>';
+  return art +
+    '<div class="card tight"><div class="row between"><div><h3 style="margin:0">' + sampleName(s) + '</h3>' +
+      '<div class="small muted">实验台样品 #' + s.id + ' · 通过织坊检验</div></div><span class="chip teal">待放大</span></div></div>' +
+    body;
+}
+function mountPilot() {
+  const s = S.bench && S.bench.sample;
+  if (!s) {
+    const b = $('#btnBackLab');
+    if (b) b.addEventListener('click', () => { S.loc = 'lab'; goLoc('lab'); });
+    return;
+  }
+  const t = ensureTuning();
+  const draw = $('#ctlDraw'), wind = $('#ctlWind');
+  if (!draw || !wind) return;
+  const update = () => { t.draw = +draw.value; t.wind = +wind.value; };
+  draw.addEventListener('input', () => { update(); });
+  wind.addEventListener('input', () => { update(); });
+  $$('#rollers .roller-wrap').forEach(w => {
+    w.addEventListener('click', () => {
+      const r = +w.dataset.r;
+      if (t.fault && r === t.roller) {
+        t.fault = false; t.faultDone = true;
+        w.classList.remove('fault');
+        w.querySelector('.hit') && w.querySelector('.hit').remove();
+        AudioKit.ok();
+        toast('换了轴承。辊子不抖了。');
+        grantAch('bearing');
+        save();
+      }
+    });
+  });
+  $('#btnSetCone').addEventListener('click', setCone);
+  if (t.fault) {
+    const wf = $('#rollers .roller-wrap[data-r="' + t.roller + '"]');
+    if (wf) {
+      wf.classList.add('fault');
+      if (!wf.querySelector('.hit')) { const h = document.createElement('div'); h.className = 'hit'; wf.appendChild(h); }
+    }
+  }
+  clearInterval(pilotTimer);
+  pilotTimer = setInterval(pilotTick, 140);
+  pilotTick();
+}
+function pilotTick() {
+  if (S.loc !== 'pilot') { clearInterval(pilotTimer); return; }
+  const s = S.bench && S.bench.sample;
+  if (!s || !S.tuning) return;
+  const t = S.tuning;
+  const draw = $('#ctlDraw'), wind = $('#ctlWind');
+  if (!draw || !wind) return;
+  t.draw = +draw.value; t.wind = +wind.value;
+  const ratio = t.draw / 12;
+  let f = pilotFluct(s, t.draw, t.wind, false);
+  if (!t.fault && !t.faultDone && f < 6.5) {
+    t.fault = true;
+    t.roller = 1 + Math.floor(Math.random() * 2);
+    const w = $('#rollers .roller-wrap[data-r="' + t.roller + '"]');
+    if (w) {
+      w.classList.add('fault');
+      if (!w.querySelector('.hit')) { const h = document.createElement('div'); h.className = 'hit'; w.appendChild(h); }
+    }
+    AudioKit.fail();
+    toast('有一根辊在发抖——点一下它。');
+  }
+  f = pilotFluct(s, t.draw, t.wind, t.fault);
+  t.trace.push(f);
+  if (t.trace.length > 72) t.trace.shift();
+  const vD = $('#vDraw'), vW = $('#vWind');
+  if (vD) vD.textContent = t.draw;
+  if (vW) vW.textContent = t.wind;
+  const rr = $('#roRatio2'); if (rr) rr.textContent = '×' + ratio.toFixed(2);
+  const rf = $('#roFluct');
+  if (rf) {
+    rf.textContent = f.toFixed(1) + '%';
+    rf.style.color = f < 7 ? '#7fd6c0' : (f < 15 ? '#f0c07a' : '#f0a184');
+  }
+  const box = $('#roFluctBox'); if (box) box.classList.toggle('good', f < 7);
+  const st = $('#roState');
+  if (st) {
+    st.textContent = t.fault ? '在抖' : (f < 7 ? '稳定' : '在跑');
+    st.style.color = t.fault ? '#f0a184' : (f < 7 ? '#7fd6c0' : '#f1e6d2');
+  }
+  drawGauge();
+  const btn = $('#btnSetCone');
+  if (btn) btn.disabled = !(f < 7 && !t.fault);
+}
+function drawGauge() {
+  const cv = $('#gauge');
+  if (!cv || !S.tuning) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#0f151b'; ctx.fillRect(0, 0, w, h);
+  const peak = S.tuning.trace.length ? Math.max.apply(null, S.tuning.trace) : 0;
+  const maxF = clamp(Math.ceil(peak / 5) * 5, 20, 30);
+  const y0 = h - 10, yTop = 10;
+  const yOf = v => y0 - (Math.min(v, maxF) / maxF) * (y0 - yTop);
+  ctx.fillStyle = 'rgba(127,214,192,.09)';
+  ctx.fillRect(0, yOf(7), w, y0 - yOf(7));
+  ctx.strokeStyle = 'rgba(127,214,192,.35)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, yOf(7)); ctx.lineTo(w, yOf(7)); ctx.stroke(); ctx.setLineDash([]);
+  const tr = S.tuning.trace;
+  ctx.strokeStyle = '#e2b06a'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  const gap = w / 71;
+  tr.forEach((v, i) => {
+    const x = i * gap, y = yOf(v);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(200,190,170,.35)';
+  ctx.font = '9px sans-serif';
+  ctx.fillText('0%', 2, y0 - 2);
+  ctx.fillText(maxF + '%', 2, yTop + 9);
+}
+function setCone() {
+  const s = S.bench && S.bench.sample;
+  if (!s) return;
+  const f = pilotFluct(s, S.tuning.draw, S.tuning.wind, false);
+  if (f >= 7) return;
+  clearInterval(pilotTimer);
+  const cone = makeCone(s, f);
+  S.cone = cone;
+  S.act = 5;
+  S.loc = 'weave';
+  S.tuning = null;
+  grantAch('cone');
+  grantNote('scale');
+  save();
+  AudioKit.chime();
+  openSheet({
+    title: '一卷丝，五千米', kicker: '中试车间 · 定型',
+    body: '<p>丝在辊子上安静下来。卷绕筒越转越满，粗细均匀，没有断头。</p>' +
+      '<div class="sample" style="margin-top:12px"><div class="hd"><div><h4>' + sampleName(cone) + ' · 整卷</h4>' +
+      '<div class="sub">牵伸 ×' + cone.total.toFixed(2) + ' · 5,000 m</div></div><span class="chip amber">中试成品</span></div>' +
+      statsHTML(cone, ['uniformity', 'strength', 'heat', 'denier']) + '</div>',
+    actions: [{ label: '把它送回织坊', cls: 'primary', onClick: () => {
+      closeSheet();
+      render();
+      setTimeout(() => say([
+        { who: '阿岚', role: '中试车间', text: '记住这个牵伸比。下一卷还这么开。' },
+        { who: '阿岚', role: '中试车间', text: '还有一件事——上浆剂好像有问题。织针上全是锈，纱也黏在针上。' }
+      ], needleEvent), 220);
+    } }]
+  });
+}
+function needleEvent() {
+  openSheet({
+    title: '卡住的一根针', kicker: '织坊 · 不是化学，也是化学',
+    body: '<p>厂房钢架都立起来了，袜机却在织针上卡住。上浆剂会腐蚀织针，黏住针舌。</p>' +
+      '<p class="small muted">换哪种办法？</p>',
+    closable: false,
+    actions: [
+      { label: 'A. 换一种上浆剂', cls: 'ghost', onClick: () => resolveNeedle(0) },
+      { label: 'B. 换成更硬的钢针', cls: 'ghost', onClick: () => resolveNeedle(1) },
+      { label: 'C. 把机速降下来', cls: 'ghost', onClick: () => resolveNeedle(2) }
+    ]
+  });
+}
+function resolveNeedle(pick) {
+  grantNote('needle');
+  grantAch('needle');
+  const texts = [
+    '水溶性的上浆剂既能保护丝，又不会把针锈住。换掉浆料，机器终于连续跑起来了。这就是化工厂和袜厂之间真正的那根线。',
+    '针不锈了，纱还是黏在针舌上。硬度解决不了配方。',
+    '机速慢下来，只是让锈来得晚一点。'
+  ];
+  openSheet({
+    title: pick === 0 ? '接上了' : '还得回去改', kicker: '史实：上浆剂与织针',
+    body: '<p>' + texts[pick] + '</p><p class="small muted">一端是共价长链的理论，另一端是袜厂里卡住的一根针。中间每一处连接，都得有人真的把它接通。</p>',
+    actions: [{ label: '回到织坊', cls: 'primary', onClick: () => { closeSheet(); S.loc = 'weave'; save(); render(); } }]
+  });
+}
+
+/* ---------------- final weaving & ending ---------------- */
+function startFinalWeave() {
+  const cone = S.cone;
+  if (!cone) return;
+  const checks = coneChecks(cone);
+  runSequence({
+    title: '最后一卷', kicker: '秦记织袜厂 · 同一台机器',
+    lead: '卷绕筒退下来，丝穿过导纱器。这一次它没有断。',
+    items: checks.map(c => ({ label: c.head + ' · ' + c.label, ok: c.ok, msg: c.msg, delay: 720 })),
+    finalNote: '一打袜子，匀、韧、洗过不走形。',
+    onEnd: (failed) => {
+      if (failed) {
+        S.act = 4; S.loc = 'pilot'; S.tuning = null; save(); render();
+        setTimeout(() => toast('有一项没过，再调一次那卷丝。'), 300);
+      } else {
+        finishGame();
+      }
+    }
+  });
+}
+function finishGame() {
+  S.elapsed = Date.now() - S.startedAt;
+  S.ended = true;
+  grantAch('finished');
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  setTimeout(() => {
+    say([
+      { who: '秦掌柜', role: '织袜厂', text: '这回，丝是你们做出来的。不是地里长的，也不是木头里化的。' },
+      { who: '林研究员', role: '研究室', text: '我们只是搞清楚了一件事：链可以有多长，链能怎么排。剩下的，是你们把它变成一卷一卷的丝。' },
+      { who: '旁白', role: '', text: '1935 年，聚酰胺 66 被选定进行工业化。1938 年，首批尼龙产品上市。1940 年，尼龙丝袜开始售卖。' }
+    ], showEnding);
+  }, 260);
+}
+function showEnding() {
+  const mins = Math.max(1, Math.round((S.elapsed || 0) / 60000));
+  const unlocked = S.notes.length;
+  const totalAch = Object.keys(ACHIEVEMENTS).length;
+  const body =
+    '<p class="quote" style="margin-bottom:6px">理解物质，会改变人能够做出的东西。<small>它的下一程，由你决定。</small></p>' +
+    '<div class="hr"></div>' +
+    '<div class="map-wrap">' + mapSVG(true) + '</div>' +
+    '<p class="art-note" style="margin-top:8px">章首那张地图，现在长出了下半截。下半截是你亲手接上的。</p>' +
+    '<div class="hr"></div>' +
+    '<div class="stats-grid">' +
+      '<div class="mini-stat"><span>用时</span><b>' + mins + ' 分钟</b></div>' +
+      '<div class="mini-stat"><span>实验</span><b>' + S.experiments + ' 次</b></div>' +
+      '<div class="mini-stat"><span>样品</span><b>' + S.shelf.length + ' 根</b></div>' +
+      '<div class="mini-stat"><span>史料</span><b>' + unlocked + ' / ' + NOTE_ORDER.length + '</b></div>' +
+    '</div>' +
+    '<div class="hr"></div>' +
+    '<p class="small muted" style="margin-bottom:6px">成就 ' + S.achievements.length + ' / ' + totalAch + '</p>' +
+    '<div class="row wrap" style="gap:6px">' + achievementsHTML() + '</div>' +
+    '<div class="hr"></div>' +
+    '<p class="small muted">这一章是《万物如何成为可能》的第一章。人物、织袜厂与研究室是虚构的；橡胶氢化、聚酯拉丝、尼龙 66 与上浆剂的故事来自史料。数值是游戏化的简化。</p>';
+  openSheet({
+    title: '一根丝，走完了它的来路', kicker: '第一章 · 完',
+    body, closable: false,
+    actions: [
+      { label: '下一章 · 一根链的审判', cls: 'amber', onClick: () => { window.open('index.html', '_blank'); } },
+      { label: '再走一遍', cls: 'ghost', onClick: () => { closeSheet(); resetGame(); setTimeout(startNew, 120); } },
+      { label: '关于史实与虚构', cls: 'ghost', onClick: openAbout }
+    ]
+  });
+}
+
+/* ---------------- notes / samples / about ---------------- */
+function openNotes() {
+  const body = '<p class="small muted" style="margin-bottom:8px">这章里的年份与实验，都是真的。笔记只在你亲手遇到那个问题时才会打开。</p>' +
+    NOTE_ORDER.map(id => {
+      const n = NOTES[id], on = S.notes.includes(id);
+      if (!on) {
+        return '<div class="note locked" style="padding:8px 0"><div class="year">' + n.year + '</div>' +
+          '<div><p style="margin:0;font-size:11.5px">还没遇到 <span class="chip" style="font-size:9px;margin-left:6px">' + n.tag + '</span></p></div></div>';
+      }
+      return '<div class="note"><div class="year">' + n.year + '</div>' +
+        '<div><h4>' + n.title + ' <span class="chip" style="font-size:9px">' + n.tag + '</span></h4>' +
+        '<p>' + n.body + '</p></div></div>';
+    }).join('');
+  openSheet({ title: '研究笔记', kicker: '史实 · ' + S.notes.length + ' / ' + NOTE_ORDER.length, body, actions: [{ label: '收起', cls: 'ghost', onClick: closeSheet }] });
+}
+function openSamples() {
+  if (!S.shelf.length) {
+    openSheet({ title: '样品架', kicker: '空', body: '<p>还没有样品。去研究室拉一根。</p>', actions: [{ label: '好', cls: 'ghost', onClick: closeSheet }] });
+    return;
+  }
+  const list = S.shelf.slice().reverse().map(s =>
+    '<div class="sample" style="margin-bottom:10px"><div class="hd"><div><h4>' + sampleName(s) + '</h4>' +
+    '<div class="sub">样品 #' + s.id + ' · ' + sampleSub(s) + (s.cone ? ' · 整卷' : '') + '</div></div>' +
+    '<span class="chip ' + (benchChecks(s).every(c => c.ok) ? 'teal' : '') + '">' + (s.cone ? '整卷' : '实验台') + '</span></div>' +
+    statsHTML(s, ['strength', 'heat', 'denier', 'elong']) + '</div>'
+  ).join('');
+  openSheet({ title: '样品架', kicker: S.shelf.length + ' 根丝', body: list + '<p class="small muted">你做的每一根丝都留着。可以对比它们是怎么一步步变好的。</p>', actions: [{ label: '收起', cls: 'ghost', onClick: closeSheet }] });
+}
+function openAbout() {
+  openSheet({
+    title: '关于史实与虚构', kicker: '第一章 · 制作说明',
+    body:
+      '<p><b>真事：</b>1920 年施陶丁格提出大分子假说；1922 年前后用氢化橡胶等证据反驳“聚集体”解释；1930 年杜邦的朱利安·希尔用玻璃棒从聚酯熔体中拉丝并冷拉；早期聚酯因耐热与水解问题被放弃；1935 年卡罗瑟斯团队做出聚酰胺 66，1938 年工业化、1940 年尼龙丝袜上市。工业化初期确有上浆剂腐蚀织针的麻烦。</p>' +
+      '<p><b>虚构：</b>秦掌柜、林研究员、阿岚、秦记织袜厂与这间研究室。把真实历史压缩到同一座小城、同一个人身上，是为了让你亲手走完这条线，而不是读一份年表。</p>' +
+      '<p><b>简化：</b>强度、耐热、纤度、均匀度都是游戏化的 0–100 分数；真实的聚合与纺丝要复杂得多。游戏里的“正确”只是一条能走通的路，不是唯一的路。</p>' +
+      '<p><b>一句话：</b>科学发现了什么，以及世界怎样学会使用这个发现，这两段历史合在一起，才是这个故事。</p>',
+    actions: [{ label: '知道了', cls: 'primary', onClick: closeSheet }]
+  });
+}
+function openMenu() {
+  openSheet({
+    title: '暂停', kicker: S.ended ? '本章已完成' : '进度会自动保存',
+    body: '<div class="btn-group" style="flex-direction:column">' +
+      '<button class="btn ghost" id="menuNotes">研究笔记（' + S.notes.length + '）</button>' +
+      '<button class="btn ghost" id="menuSamples">样品架（' + S.shelf.length + '）</button>' +
+      '<button class="btn ghost" id="menuSound">声音：' + (AudioKit.on ? '开' : '关') + '</button>' +
+      '<button class="btn ghost" id="menuHelp">怎么玩</button>' +
+      '<button class="btn ghost" id="menuAbout">关于史实与虚构</button>' +
+      '</div>' +
+      '<div class="hr"></div>' +
+      '<button class="btn wide" id="menuRestart" style="color:#8f3424">重新开始这一章</button>' +
+      '<button class="btn wide ghost" id="menuTitle" style="margin-top:8px">回到标题</button>',
+    actions: []
+  });
+  $('#menuNotes').onclick = () => { closeSheet(); openNotes(); };
+  $('#menuSamples').onclick = () => { closeSheet(); openSamples(); };
+  $('#menuSound').onclick = (e) => {
+    AudioKit.set(!AudioKit.on);
+    e.target.textContent = '声音：' + (AudioKit.on ? '开' : '关');
+    AudioKit.click();
+  };
+  $('#menuHelp').onclick = () => { closeSheet(); openHelp(); };
+  $('#menuAbout').onclick = () => { closeSheet(); openAbout(); };
+  $('#menuRestart').onclick = () => { closeSheet(); confirmRestart(); };
+  $('#menuTitle').onclick = () => { closeSheet(); $('#gameScreen').classList.add('hidden'); $('#titleScreen').classList.remove('hidden'); refreshTitle(); };
+}
+function openHelp() {
+  openSheet({
+    title: '怎么玩', kicker: '三个场景，同一个问题',
+    body: '<p><b>织坊</b>：接单，挑丝，上机。秦掌柜的问题会一直跟着你。</p>' +
+      '<p><b>研究室</b>：按住热料往下拖，拉出丝；凉了再拉一次。拖得太快会断。之后可以并排对比、下沸水、送去织坊。</p>' +
+      '<p><b>中试车间</b>：把实验台上的一根，变成车间里的一卷。调牵伸与卷绕，找出发抖的辊。</p>' +
+      '<p class="small muted">目标：让丝通过纤度、伸长、强度、耐热，最后还要均匀。每改一个条件，只改一个。</p>',
+    actions: [{ label: '好', cls: 'primary', onClick: closeSheet }]
+  });
+}
+function confirmRestart() {
+  openSheet({
+    title: '重新开始？', kicker: '当前进度会清空',
+    body: '<p>样品、笔记和成就都会清空。这一章从头再走一遍。</p>',
+    actions: [
+      { label: '重新开始', cls: 'amber', onClick: () => { closeSheet(); resetGame(); setTimeout(startNew, 120); } },
+      { label: '取消', cls: 'ghost', onClick: closeSheet }
+    ]
+  });
+}
+
+/* ---------------- flow ---------------- */
+function startNew() {
+  S = freshState();
+  bench = null;
+  inGame = true;
+  $('#titleScreen').classList.add('hidden');
+  $('#gameScreen').classList.remove('hidden');
+  render();
+  setTimeout(() => say([
+    { who: '旁白', role: '1930 年 · 夏', text: '订单比往年多，蚕丝却不够。秦记织袜厂的老织机从早转到晚。' },
+    { who: '秦掌柜', role: '织袜厂', text: '你会挑丝吗？来，替我看看今天这批。' }
+  ]), 420);
+}
+function continueGame() {
+  if (!loadSave()) { startNew(); return; }
+  inGame = true;
+  $('#titleScreen').classList.add('hidden');
+  $('#gameScreen').classList.remove('hidden');
+  render();
+  if (S.loc === 'lab' && !hasFlag('labIntroDone')) setTimeout(labIntro, 300);
+  if (S.loc === 'pilot') setTimeout(pilotIntro, 300);
+}
+
+/* ---------------- render ---------------- */
+function sceneHTML() {
+  if (S.loc === 'weave') return weaveHTML();
+  if (S.loc === 'lab') return labHTML();
+  if (S.loc === 'pilot') return pilotHTML();
+  return '';
+}
+function mountScene() {
+  if (S.loc === 'weave') mountWeave();
+  else if (S.loc === 'lab') mountLab();
+  else if (S.loc === 'pilot') mountPilot();
+}
+function mountLab() {
+  const cv = $('#drawCanvas');
+  if (cv) {
+    const done = !!(S.bench && S.bench.sample);
+    bench = new DrawBench(cv, {
+      phase: done ? 'done' : 'ready',
+      sample: done ? S.bench.sample : null,
+      hotRatio: done ? S.bench.hot : 1,
+      onChange: () => refreshLabPanel(),
+      onFinish: (hot, cold, steady) => finishBench(hot, cold, steady)
+    });
+  }
+  const br = $('#btnReactor');
+  if (br) br.addEventListener('click', openReactor);
+  bindLabPanel();
+}
+function render() {
+  if (bench && bench.destroy) { bench.destroy(); bench = null; }
+  updateHUD();
+  const stage = $('#stage');
+  stage.innerHTML = sceneHTML();
+  stage.scrollTop = 0;
+  mountScene();
+  save();
+}
+
+/* ---------------- init ---------------- */
+function init() {
+  refreshTitle();
+  $('#btnSoundTitle').addEventListener('click', () => {
+    AudioKit.set(!AudioKit.on);
+    $('#btnSoundTitle').textContent = '声音：' + (AudioKit.on ? '开' : '关');
+    AudioKit.click();
+  });
+  $('#btnStart').addEventListener('click', () => {
+    AudioKit.click();
+    if (hasSave()) confirmRestart(); else startNew();
+  });
+  $('#btnContinue').addEventListener('click', () => { AudioKit.click(); continueGame(); });
+  $('#btnAbout').addEventListener('click', openAbout);
+  $('#btnNotes').addEventListener('click', () => { AudioKit.click(); openNotes(); });
+  $('#btnSamples').addEventListener('click', () => { AudioKit.click(); openSamples(); });
+  $('#btnMenu').addEventListener('click', () => { AudioKit.click(); openMenu(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if ($('#modalRoot').classList.contains('open') && !sheetLocked) closeSheet();
+    }
+  });
+  window.addEventListener('pagehide', save);
+  window.addEventListener('beforeunload', save);
+}
+init();
+</script>
+</body>
+</html>
